@@ -17,5 +17,5 @@ jobs:
       - run: |
           git config user.name "axiom-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/soiree.json
+          git add data/soiree.json data/journal.json
           git diff --staged --quiet || (git commit -m "Mise à jour des données" && git push)
