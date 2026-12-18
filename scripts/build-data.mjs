@@ -1,5 +1,5 @@
-// Récupère les matchs du soir NBA et calcule les stats des joueurs (données ESPN).
-import { writeFileSync, mkdirSync } from "node:fs";
+// Récupère les matchs du soir NBA, calcule les stats et tient le journal des résultats (données ESPN).
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 
 const SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
 const WEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba";
@@ -34,7 +34,7 @@ async function journal(id, saison) {
       const info = log.events?.[m.eventId];
       if (!info) continue;
       const v = Object.fromEntries(log.labels.map((l, i) => [l, m.stats[i]]));
-      matchs.push({ date: info.gameDate, PTS: +v.PTS, REB: +v.REB, AST: +v.AST, "3PM": +String(v["3PT"]).split("-")[0] });
+      matchs.push({ eventId: m.eventId, date: info.gameDate, PTS: +v.PTS, REB: +v.REB, AST: +v.AST, "3PM": +String(v["3PT"]).split("-")[0] });
     }
   }
   return matchs.sort((a, b) => b.date.localeCompare(a.date));
@@ -57,6 +57,19 @@ try {
 
 const maintenant = new Date();
 const saison = maintenant.getMonth() >= 9 ? maintenant.getFullYear() + 1 : maintenant.getFullYear();
+const CLE = { Points: "PTS", Rebonds: "REB", Passes: "AST", "3 points": "3PM" };
+const FICHIER = "data/journal.json";
+const suivi = existsSync(FICHIER) ? JSON.parse(readFileSync(FICHIER, "utf8")) : { picks: [] };
+// Résultats réels des sélections précédentes
+const cache = new Map();
+for (const p of suivi.picks.filter((x) => x.statut === "attente")) {
+  try {
+    if (!cache.has(p.joueurId)) cache.set(p.joueurId, await journal(p.joueurId, saison));
+    const m = cache.get(p.joueurId).find((x) => x.eventId === p.eventId);
+    if (m) { p.valeur = m[CLE[p.marche]]; p.statut = p.valeur >= p.ligne + 0.5 ? "ok" : "non"; }
+    else if (Date.now() - new Date(p.date) > 3 * 864e5) p.statut = "absent";
+  } catch { /* on réessaiera */ }
+}
 const jeux = [];
 for (const e of events) {
   const c = e.competitions[0].competitors;
@@ -81,7 +94,7 @@ for (const e of events) {
       const ligne = [...v].sort((a, b) => b - a)[k - 1];
       if (ligne < plancher) continue;
       choix.push({
-        nom: j.nom, equipe: j.equipe, marche: nom, ligne: ligne - 0.5,
+        joueurId: j.id, nom: j.nom, equipe: j.equipe, marche: nom, ligne: ligne - 0.5,
         reussis: v.filter((x) => x >= ligne).length, n: NB,
         seq: v.map((x) => (x >= ligne ? 1 : 0)),
         trente: m.slice(0, 30).map((x) => x[cle]),
@@ -90,8 +103,17 @@ for (const e of events) {
     }
   });
   choix.sort((a, b) => b.ligne - a.ligne);
+  if (e.status.type.state === "pre") {
+    for (const c of choix.slice(0, 6)) {
+      const id = `${e.id}|${c.nom}|${c.marche}`;
+      if (!suivi.picks.some((x) => x.id === id)) suivi.picks.push({ id, eventId: e.id, joueurId: c.joueurId, date: e.date, nom: c.nom, equipe: c.equipe, marche: c.marche, ligne: c.ligne, statut: "attente" });
+    }
+  }
   jeux.push({ ext: ext.abbreviation, dom: dom.abbreviation, heure: e.date, joueurs: choix.slice(0, 6) });
 }
 mkdirSync("data", { recursive: true });
+suivi.picks = suivi.picks.slice(-600);
+writeFileSync(FICHIER, JSON.stringify(suivi));
 writeFileSync("data/soiree.json", JSON.stringify({ misAJour: new Date().toISOString(), jeux }));
 console.log(`${jeux.length} matchs écrits`);
+
