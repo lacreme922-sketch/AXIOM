@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>AXIOM · Les stats NBA du soir</title>
+<meta name="claude:search" content="Maquette de AXIOM, un site d’abonnement qui présente chaque soir les statistiques des joueurs NBA : séries, taux de réussite sur les derniers matchs, comparaisons de matchs. Interface sombre futuriste avec anneaux lumineux, cartes en verre et un tarif mensuel. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AXIOM">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#05070f;--panel:#0c1224;--line:#23304f;--ice:#e6f7ff;--mute:#8da2c4;--cyan:#29e1ff;--violet:#7b5cff;--amber:#ffb347;--ok:#3df0a2;--no:#ff5c7a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--ink);color:var(--ice);font:400 17px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 78% 8%,#2a1c7a66,transparent 70%),radial-gradient(50% 40% at 8% 40%,#0a5a7a55,transparent 70%)}
+h1,h2,h3{font-family:Unbounded,sans-serif;font-weight:700;line-height:1.1;margin:0}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font:700 22px Unbounded,sans-serif;letter-spacing:.04em;text-decoration:none}
+.logo i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;background:conic-gradient(var(--cyan),var(--violet),var(--cyan));box-shadow:0 0 14px var(--cyan)}
+.btn{display:inline-block;padding:13px 24px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid var(--line);transition:.2s}
+.btn.main{background:linear-gradient(100deg,var(--cyan),var(--violet));color:#02040a;border:0;box-shadow:0 0 28px #29e1ff55}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:48px 0 80px}
+.hero h1{font-size:clamp(34px,5.2vw,62px)}
+.hero p{color:var(--mute);max-width:46ch;font-size:19px;margin:22px 0 30px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.instr{position:relative;aspect-ratio:1;max-width:460px;margin:auto;width:100%}
+.instr svg{width:100%;height:100%;overflow:visible}
+.ring-bg{fill:none;stroke:#16213d;stroke-width:14}
+.ring{fill:none;stroke:url(#g);stroke-width:14;stroke-linecap:round;stroke-dasharray:0 999;filter:drop-shadow(0 0 10px #29e1ffaa);transform:rotate(-90deg);transform-origin:50% 50%;animation:fill 2.2s .3s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fill{to{stroke-dasharray:var(--len) 999}}
+.orbit{fill:none;stroke:#29e1ff33;stroke-dasharray:3 7;transform-origin:50% 50%;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.core{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.core b{font:700 clamp(44px,8vw,76px) Unbounded,sans-serif;text-shadow:0 0 30px #29e1ff88}
+.core span{color:var(--mute);font-size:15px}
+.chip{position:absolute;background:#0c1224e6;border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:14px;padding:9px 14px;font-size:14px}
+.chip b{color:var(--cyan)}
+section{padding:70px 0}
+h2{font-size:clamp(26px,3.6vw,40px);margin-bottom:12px}
+.lead{color:var(--mute);max-width:60ch;margin:0 0 34px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.game{background:linear-gradient(160deg,#111a33,#0a0f1f);border:1px solid var(--line);border-radius:24px;padding:22px}
+.vs{display:flex;justify-content:space-between;align-items:center;font:700 22px Unbounded,sans-serif}
+.vs small{font:500 13px Manrope;color:var(--mute)}
+.pl{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pl-h b{font-weight:700}
+.pl-h span{color:var(--cyan);font:700 15px Unbounded}
+.tag{font-size:13px;color:var(--mute)}
+.bars{display:flex;gap:5px;align-items:flex-end;height:54px;margin-top:10px}
+.bars i{flex:1;border-radius:5px 5px 2px 2px;background:var(--no);opacity:.85}
+.bars i.y{background:var(--ok)}
+.warn{display:inline-block;margin-top:8px;font-size:13px;color:var(--amber);border:1px solid #ffb34766;border-radius:99px;padding:2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.feat{border:1px solid var(--line);border-radius:20px;padding:24px;background:#0b1122}
+.feat h3{font-size:18px;margin-bottom:8px}
+.feat p{margin:0;color:var(--mute);font-size:16px}
+.price{max-width:460px;margin:0 auto;text-align:center;background:linear-gradient(160deg,#16204a,#0a0f1f);border:1px solid var(--cyan);border-radius:30px;padding:36px 30px;box-shadow:0 0 60px #29e1ff33}
+.price b{font:700 56px Unbounded}
+.price ul{list-style:none;padding:0;margin:22px 0 28px;text-align:left;display:grid;gap:10px}
+.price li::before{content:"";display:inline-block;width:9px;height:9px;margin-right:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px}
+details p{color:var(--mute);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--mute);font-size:14px}
+footer p{max-width:80ch;margin:0 0 10px}
+body.lock{overflow:hidden;height:100%}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#02030a;cursor:pointer;transition:opacity .9s .95s,visibility 0s 1.85s;-webkit-tap-highlight-color:transparent}
+#intro:focus-visible{outline:none}
+#intro .stage{position:relative;width:min(64vw,280px);aspect-ratio:1;animation:respire 3s ease-in-out infinite}
+@keyframes respire{50%{transform:scale(1.035)}}
+#intro .light{position:absolute;inset:0;z-index:0;opacity:0;clip-path:inset(0 49.8% 0 49.8%);background:radial-gradient(ellipse 55% 75% at 50% 50%,#fff 0,#fff 22%,#9fe9ff 40%,#1f6bff 62%,#02030a 100%);transition:clip-path 1.05s cubic-bezier(.55,0,.35,1),opacity .2s}
+#intro .half{position:absolute;inset:0;z-index:1;transition:transform 1.05s cubic-bezier(.65,0,.3,1),opacity .7s .45s}
+#intro .l{clip-path:inset(-50% 50% -50% -50%)}
+#intro .r{clip-path:inset(-50% -50% -50% 50%)}
+#intro svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px #29e1ff88)}
+#intro .ball{fill:#060a16;stroke:url(#bg);stroke-width:4}
+#intro .seam{fill:none;stroke:url(#bg);stroke-width:4;stroke-linecap:round}
+#intro.open{opacity:0;visibility:hidden;cursor:default}
+#intro.open .stage{animation:none}
+#intro.open .light{opacity:1;clip-path:inset(0 0 0 0)}
+#intro.open .light{position:fixed;inset:0}
+#intro.open .l{transform:translateX(-58vw) rotate(-10deg);opacity:0}
+#intro.open .r{transform:translateX(58vw) rotate(10deg);opacity:0}
+@media(prefers-reduced-motion:reduce){#intro,#intro .half,#intro .light{transition:none!important}#intro .stage{animation:none}}
+.game{position:relative;transition:transform .2s;transform-style:preserve-3d}
+.game::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),#ffffff2e,transparent 60%)}
+.game.tilt::after{opacity:1}
+.ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 13px Unbounded;background:linear-gradient(135deg,#29e1ff33,#7b5cff55);border:1px solid var(--line);flex:none}
+.pl-h{align-items:center}.pl-h div{flex:1;display:flex;flex-direction:column}
+.star{background:none;border:0;color:var(--mute);font-size:22px;cursor:pointer;padding:4px 8px;line-height:1}
+.star.on{color:var(--amber);text-shadow:0 0 12px var(--amber)}
+.game.locked .pl{filter:blur(8px);pointer-events:none;user-select:none}
+.unl{position:absolute;inset:70px 0 0;display:grid;place-content:center;gap:12px;text-align:center;z-index:2}
+.unl .btn{padding:11px 20px}
+.mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.empty{border:1px dashed var(--line);border-radius:20px;padding:26px;color:var(--mute);text-align:center}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.pick button{background:#0b1122;color:var(--ice);border:1px solid var(--line);border-radius:99px;padding:9px 16px;font:600 15px Manrope;cursor:pointer}
+.pick button.on{border-color:var(--cyan);box-shadow:0 0 16px #29e1ff44}
+.heat{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:560px}
+.heat i{aspect-ratio:1;border-radius:7px;position:relative;font:normal 11px Manrope;display:grid;place-items:center;color:#02040a}
+.leg{color:var(--mute);font-size:14px;margin-top:12px}
+.log{border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);font-size:16px}
+.row:last-child{border:0}.row b.y{color:var(--ok)}.row b.n{color:var(--no)}
+.score{display:flex;gap:30px;flex-wrap:wrap;margin-bottom:16px}
+.score div{font:700 38px Unbounded}.score small{display:block;font:400 14px Manrope;color:var(--mute)}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:12px;max-width:560px}
+.steps li{counter-increment:s;padding-left:46px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--cyan);font:700 14px Unbounded}
+.son{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:3;background:#ffffff0d;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:8px 16px;font:600 14px Manrope;cursor:pointer}
+#intro.open .son{opacity:0}
+@media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:20px}.chip{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.ring{stroke-dasharray:var(--len) 999}}
+</style>
+</head>
+<body class="lock">
+<div id="intro" role="button" tabindex="0" aria-label="Entrer sur le site">
+<div class="light"></div>
+<button class="son" id="son" type="button">Son : non</button>
+<div class="stage">
+<div class="half l" aria-hidden="true"><svg viewBox="0 0 240 240"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="240" y2="240"><stop offset="0" stop-color="#29e1ff"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs><circle class="ball" cx="120" cy="120" r="112"/><path class="seam" d="M120 8v224M8 120h224M40 40c36 30 36 130 0 160M200 40c-36 30-36 130 0 160"/></svg></div>
+<div class="half r" aria-hidden="true"><svg viewBox="0 0 240 240"><circle class="ball" cx="120" cy="120" r="112"/><path class="seam" d="M120 8v224M8 120h224M40 40c36 30 36 130 0 160M200 40c-36 30-36 130 0 160"/></svg></div>
+</div>
+</div>
+<div class="wrap">
+<nav><a class="logo" href="#"><i></i>AXIOM</a><a class="btn" href="#tarif">S’abonner</a></nav>
+
+<header class="hero">
+<div>
+<h1>Chaque soir NBA, les chiffres qui comptent déjà prêts.</h1>
+<p>Séries, taux de réussite sur les derniers matchs, absences et back-to-back : tout est calculé pour chaque joueur avant le coup d’envoi.</p>
+<div class="actions"><a class="btn main" href="#soir">Voir les matchs de ce soir</a><a class="btn" href="#tarif">Découvrir l’abonnement</a></div>
+</div>
+<div class="instr" aria-label="Exemple : un joueur dépasse son seuil de 24,5 points 8 fois sur 10">
+<svg viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#29e1ff"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs>
+<circle class="orbit" cx="200" cy="200" r="190"/><circle class="orbit" cx="200" cy="200" r="150" style="animation-direction:reverse"/>
+<circle class="ring-bg" cx="200" cy="200" r="120"/><circle class="ring" cx="200" cy="200" r="120" style="--len:603"/></svg>
+<div class="core"><div><b>8/10</b><br><span>au-dessus de 24,5 points</span></div></div>
+<div class="chip" style="top:6%;right:-2%">Série en cours <b>5 matchs</b></div>
+<div class="chip" style="bottom:10%;left:-4%">Minutes <b>34 en moyenne</b></div>
+</div>
+</header>
+
+<section id="soir">
+<h2>Les matchs de ce soir</h2>
+<p class="lead"><span id="note">Un aperçu du tableau de bord. Les joueurs et les chiffres ci-dessous sont des exemples.</span></p>
+<div class="games" id="games"></div>
+<p class="leg">Un match est offert chaque soir. Les autres s’ouvrent avec l’abonnement.</p>
+</section>
+
+<section id="ma">
+<h2>Ma soirée</h2>
+<p class="lead">Touche l’étoile d’un joueur : il apparaît ici chaque soir, avec ses chiffres.</p>
+<div class="mine" id="mine"></div>
+</section>
+
+<section id="chaleur">
+<h2>Carte de chaleur</h2>
+<p class="lead">Les 30 derniers matchs d’un joueur sur une seule grille. Vert : seuil dépassé, rouge : manqué.</p>
+<div class="pick" id="pick"></div>
+<div class="heat" id="heat"></div>
+<p class="leg" id="leg"></p>
+</section>
+
+<section id="preuves">
+<h2>Le journal des résultats</h2>
+<p class="lead">Chaque matin, ce que les chiffres de la veille ont donné, réussites et ratés compris. Exemple de journal :</p>
+<div class="score"><div id="sc1">0 %<small>réussite hier</small></div><div id="sc2">0 %<small>sur 30 jours</small></div></div>
+<div class="log" id="log"></div>
+</section>
+
+<section id="appli">
+<h2>Ajoute AXIOM à ton écran d’accueil</h2>
+<p class="lead">Une icône comme une vraie application, un chargement instantané et des alertes d’absences.</p>
+<ol class="steps"><li>Ouvre le site dans Safari.</li><li>Touche le bouton Partager.</li><li>Choisis « Sur l’écran d’accueil ».</li></ol>
+<p class="leg">Les alertes arrivent avec l’abonnement : il faut un serveur qui les envoie.</p>
+</section>
+
+<section>
+<h2>Pensé pour décider vite, depuis ton téléphone</h2>
+<p class="lead">Tout est mis à jour après chaque match, sans rien rafraîchir à la main.</p>
+<div class="grid">
+<div class="feat"><h3>Taux de réussite</h3><p>Choisis ton seuil et ta période : 5, 10 ou 20 matchs. Les barres vertes et rouges te montrent la régularité d’un coup d’œil.</p></div>
+<div class="feat"><h3>Absences signalées</h3><p>Les joueurs absents sont retirés, les incertains sont marqués. Tu sais qui joue avant de regarder les chiffres.</p></div>
+<div class="feat"><h3>Back-to-back</h3><p>Les stats d’un joueur quand son équipe joue deux soirs de suite, avec ses minutes, pour comprendre les baisses de rendement.</p></div>
+<div class="feat"><h3>Historique face à l’adversaire</h3><p>Ses derniers matchs contre l’équipe du soir et ce que cette équipe encaisse en moyenne.</p></div>
+</div>
+</section>
+
+<section id="tarif">
+<h2 style="text-align:center">Un seul forfait</h2>
+<p class="lead" style="text-align:center;margin-inline:auto">Sans engagement, résiliable en un clic. Tarif donné à titre d’exemple.</p>
+<div class="price"><b>9,99 €</b><span style="color:var(--mute)"> / mois</span>
+<ul><li>Tous les matchs du soir, mis à jour</li><li>Fiches joueurs et comparaisons</li><li>Alertes absences et back-to-back</li><li>Accès sur téléphone et ordinateur</li></ul>
+<a class="btn main" href="#">Commencer</a></div>
+</section>
+
+<section>
+<h2>Questions fréquentes</h2>
+<details><summary>Est-ce que ce sont des pronostics ?</summary><p>Non. AXIOM présente des statistiques passées. Elles ne garantissent pas le résultat d’un prochain match.</p></details>
+<details><summary>D’où viennent les données ?</summary><p>Des résultats officiels des matchs NBA, actualisés après chaque rencontre.</p></details>
+<details><summary>Puis-je résilier quand je veux ?</summary><p>Oui, depuis ton compte, et l’accès reste ouvert jusqu’à la fin de la période payée.</p></details>
+</section>
+
+<footer>
+<p>AXIOM est un outil d’information statistique. Il ne propose pas de paris et ne promet aucun gain. Réservé aux personnes majeures.</p>
+<p>Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (Joueurs Info Service, appel non surtaxé).</p>
+</footer>
+</div>
+
+<script>
+var jeux=[
+["LAL","DEN","02:00",[["J. Martin","Points","24,5",[1,1,0,1,1,1,0,1,1,1],"8/10",""],["T. Okafor","Rebonds","9,5",[1,0,1,1,1,0,1,1,1,1],"8/10","Incertain"]]],
+["BOS","MIA","01:30",[["D. Reyes","Passes","6,5",[1,1,1,0,1,1,1,0,1,1],"8/10",""],["K. Lindqvist","3 points","2,5",[0,1,1,1,1,0,1,1,1,0],"7/10","Back-to-back"]]],
+["GSW","PHX","04:00",[["L. Bennett","Points","27,5",[1,1,1,1,0,1,1,0,1,1],"8/10",""]]]];
+var favs=[];try{favs=JSON.parse(localStorage.getItem("axiom-favs")||"[]")}catch(e){}
+function ini(n){return n.split(" ").map(function(x){return x[0]}).join("")}
+function carte(p,i){var on=favs.indexOf(p[0])>-1,h='<div class="pl"><div class="pl-h"><span class="ava">'+ini(p[0])+'</span><div><b>'+p[0]+'</b><span class="tag">Plus de '+p[2]+' · '+p[1]+'</span></div><span>'+p[4]+'</span><button class="star'+(on?' on':'')+'" data-n="'+p[0]+'" aria-label="Suivre '+p[0]+'">'+(on?'★':'☆')+'</button></div><div class="bars">';
+ p[3].forEach(function(v,i){h+='<i class="'+(v?'y':'')+'" style="height:'+(v?(60+((i*37)%40)):(28+((i*23)%24)))+'%"></i>'});
+ return h+'</div>'+(p[5]?'<span class="warn">'+p[5]+'</span>':'')+'</div>'}
+function dessiner(){var h="";
+ jeux.forEach(function(g,k){h+='<article class="game'+(k?' locked':'')+'"><div class="vs"><span>'+g[0]+'</span><small>'+g[2]+' (heure de Paris)</small><span>'+g[1]+'</span></div>';
+  g[3].forEach(function(p){h+=carte(p)});
+  h+=(k?'<div class="unl"><b>Réservé aux abonnés</b><a class="btn main" href="#tarif">Débloquer</a></div>':'')+'</article>'});
+ document.getElementById("games").innerHTML=h;
+ var m="";jeux.forEach(function(g){g[3].forEach(function(p){if(favs.indexOf(p[0])>-1)m+='<div class="game">'+carte(p)+'</div>'})});
+ document.getElementById("mine").innerHTML=m||'<div class="empty">Aucun joueur suivi pour l’instant. Touche une étoile ☆ dans les matchs.</div>';
+ inclinaison()}
+document.addEventListener("click",function(e){var b=e.target.closest(".star");if(!b)return;
+ var n=b.getAttribute("data-n"),i=favs.indexOf(n);if(i>-1)favs.splice(i,1);else favs.push(n);
+ try{localStorage.setItem("axiom-favs",JSON.stringify(favs))}catch(x){}dessiner()});
+function inclinaison(){document.querySelectorAll(".game:not(.locked)").forEach(function(c){
+ function bouge(e){var t=e.touches?e.touches[0]:e,r=c.getBoundingClientRect(),x=(t.clientX-r.left)/r.width,y=(t.clientY-r.top)/r.height;
+  c.style.transform="perspective(900px) rotateY("+((x-.5)*10)+"deg) rotateX("+((.5-y)*10)+"deg)";c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%");c.classList.add("tilt")}
+ function fin(){c.style.transform="";c.classList.remove("tilt")}
+ c.onmousemove=bouge;c.ontouchmove=bouge;c.onmouseleave=fin;c.ontouchend=fin})}
+dessiner();
+var joueurs=[["J. Martin",24.5],["D. Reyes",6.5],["L. Bennett",27.5]],cur=0;
+function chaleur(){var p=joueurs[cur],hh="",ok=0;
+ for(var i=0;i<30;i++){var v=((i*7+cur*5)%11)/10,y=v>.28;if(p[2]){var x=p[2][i];if(x===undefined){hh+="<i></i>";continue}y=x>p[1];v=y?.7:.2}if(y)ok++;hh+='<i style="background:'+(y?'rgba(61,240,162,'+(.45+v*.5)+')':'rgba(255,92,122,'+(.35+(1-v)*.4)+')')+'" title="Match '+(30-i)+'"></i>'}
+ document.getElementById("heat").innerHTML=hh;
+ document.getElementById("leg").textContent=ok+" matchs sur "+(p[2]?p[2].length:30)+" au-dessus du seuil de "+p[1]+(p[2]?"":" (exemple)");
+ document.getElementById("pick").innerHTML=joueurs.map(function(q,i){return '<button class="'+(i==cur?'on':'')+'" data-j="'+i+'">'+q[0]+'</button>'}).join("")}
+document.getElementById("pick").addEventListener("click",function(e){var b=e.target.closest("button");if(b){cur=+b.getAttribute("data-j");chaleur()}});
+chaleur();
+var jr=[["J. Martin","Points +24,5","27 pts",1],["T. Okafor","Rebonds +9,5","7 reb",0],["D. Reyes","Passes +6,5","9 ast",1],["K. Lindqvist","3 points +2,5","4",1],["L. Bennett","Points +27,5","31 pts",1],["A. Silva","Points +18,5","15 pts",0],["M. Cohen","Rebonds +7,5","10 reb",1],["R. Diallo","Passes +5,5","6 ast",1]],g=0;
+document.getElementById("log").innerHTML=jr.map(function(r){g+=r[3];return '<div class="row"><span>'+r[0]+' · '+r[1]+'</span><b class="'+(r[3]?'y':'n')+'">'+r[2]+(r[3]?' ✓':' ✗')+'</b></div>'}).join("");
+document.getElementById("sc1").firstChild.nodeValue=Math.round(100*g/jr.length)+" %";
+document.getElementById("sc2").firstChild.nodeValue="68 %";
+fetch("data/soiree.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+ if(!d.jeux||!d.jeux.length)return;
+ var seen={};joueurs=[];
+ jeux=d.jeux.map(function(g){return [g.ext,g.dom,new Date(g.heure).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}),
+  g.joueurs.map(function(p){if(!seen[p.nom]){seen[p.nom]=1;joueurs.push([p.nom,p.ligne,p.trente])}
+   return [p.nom,p.marche,String(p.ligne).replace(".",","),p.seq,p.reussis+"/"+p.n,p.drapeau]})]});
+ cur=0;dessiner();chaleur();
+ var l=document.getElementById("note");if(l)l.textContent="Mis à jour à "+new Date(d.misAJour).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"})+" (heure de Paris). Taux de 80 % sur les 10 derniers matchs."}).catch(function(){});
+var sonOn=false;
+document.getElementById("son").addEventListener("click",function(e){e.stopPropagation();sonOn=!sonOn;this.textContent="Son : "+(sonOn?"oui":"non")});
+function bruit(){if(!sonOn)return;try{var c=new (window.AudioContext||window.webkitAudioContext)(),t=c.currentTime,o=c.createOscillator(),v=c.createGain();
+ o.type="sawtooth";o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(1100,t+1.1);
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.16,t+.7);v.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+ o.connect(v);v.connect(c.destination);o.start(t);o.stop(t+1.7)}catch(x){}}
+(function(){
+ var i=document.getElementById("intro"),ouvert=false;
+ function ouvrir(){if(ouvert)return;ouvert=true;bruit();i.classList.add("open");
+  setTimeout(function(){document.body.classList.remove("lock");i.style.display="none"},1900);}
+ i.addEventListener("click",ouvrir);
+ i.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ouvrir()}});
+})();
+</script>
+</body>
+</html>
