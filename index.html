@@ -178,8 +178,8 @@ body.lock{overflow:hidden;height:100%}
 
 <section id="preuves">
 <h2>Le journal des résultats</h2>
-<p class="lead">Chaque matin, ce que les chiffres de la veille ont donné, réussites et ratés compris. Exemple de journal :</p>
-<div class="score"><div id="sc1">0 %<small>réussite hier</small></div><div id="sc2">0 %<small>sur 30 jours</small></div></div>
+<p class="lead">Chaque soir, les sélections publiées sont comparées à ce que les joueurs ont réellement fait, réussites et ratés compris.</p>
+<div class="score"><div id="sc1">0 %<small>réussite, dernier soir</small></div><div id="sc2">0 %<small>sur 30 jours</small></div></div>
 <div class="log" id="log"></div>
 </section>
 
@@ -257,10 +257,16 @@ function chaleur(){var p=joueurs[cur],hh="",ok=0;
  document.getElementById("pick").innerHTML=joueurs.map(function(q,i){return '<button class="'+(i==cur?'on':'')+'" data-j="'+i+'">'+q[0]+'</button>'}).join("")}
 document.getElementById("pick").addEventListener("click",function(e){var b=e.target.closest("button");if(b){cur=+b.getAttribute("data-j");chaleur()}});
 chaleur();
-var jr=[["J. Martin","Points +24,5","27 pts",1],["T. Okafor","Rebonds +9,5","7 reb",0],["D. Reyes","Passes +6,5","9 ast",1],["K. Lindqvist","3 points +2,5","4",1],["L. Bennett","Points +27,5","31 pts",1],["A. Silva","Points +18,5","15 pts",0],["M. Cohen","Rebonds +7,5","10 reb",1],["R. Diallo","Passes +5,5","6 ast",1]],g=0;
-document.getElementById("log").innerHTML=jr.map(function(r){g+=r[3];return '<div class="row"><span>'+r[0]+' · '+r[1]+'</span><b class="'+(r[3]?'y':'n')+'">'+r[2]+(r[3]?' ✓':' ✗')+'</b></div>'}).join("");
-document.getElementById("sc1").firstChild.nodeValue=Math.round(100*g/jr.length)+" %";
-document.getElementById("sc2").firstChild.nodeValue="68 %";
+function fixe(a,b){document.getElementById("sc1").firstChild.nodeValue=a;document.getElementById("sc2").firstChild.nodeValue=b}
+document.getElementById("log").innerHTML='<div class="row"><span>Le journal se remplit dès que les premiers matchs sélectionnés sont terminés.</span></div>';fixe("– ","– ");
+fetch("data/journal.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+ var fin=(d.picks||[]).filter(function(p){return p.statut==="ok"||p.statut==="non"});if(!fin.length)return;
+ fin.sort(function(a,b){return b.date.localeCompare(a.date)});
+ function taux(l){return l.length?Math.round(100*l.filter(function(p){return p.statut==="ok"}).length/l.length)+" %":"– "}
+ var t0=new Date(fin[0].date).getTime();
+ fixe(taux(fin.filter(function(p){return t0-new Date(p.date).getTime()<864e5})),taux(fin.filter(function(p){return t0-new Date(p.date).getTime()<30*864e5})));
+ document.getElementById("log").innerHTML=fin.slice(0,12).map(function(p){var y=p.statut==="ok";return '<div class="row"><span>'+p.nom+' · '+p.marche+' +'+String(p.ligne).replace(".",",")+'</span><b class="'+(y?'y':'n')+'">'+p.valeur+(y?' ✓':' ✗')+'</b></div>'}).join("")}).catch(function(){});
+
 fetch("data/soiree.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
  if(!d.jeux||!d.jeux.length)return;
  var seen={};joueurs=[];
