@@ -123,6 +123,14 @@ body.lock{overflow:hidden;height:100%}
 .steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--cyan);font:700 14px Unbounded}
 .son{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:3;background:#ffffff0d;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:8px 16px;font:600 14px Manrope;cursor:pointer}
 #intro.open .son{opacity:0}
+#porte{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:22px;background:radial-gradient(60% 50% at 50% 0%,#2a1c7a88,#05070f 70%)}
+#porte[hidden]{display:none}
+.pc{width:100%;max-width:400px;background:linear-gradient(160deg,#ffffff14,#ffffff05);border:1px solid #29e1ff88;border-radius:26px;padding:30px;text-align:center;backdrop-filter:blur(14px);box-shadow:0 0 40px #29e1ff33}
+.pc h2{font-size:22px;margin:14px 0 8px}.pc p{color:var(--mute);font-size:16px;margin:0 0 18px}
+.pc input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0b1122;color:var(--ice);font:600 17px Manrope;margin-bottom:12px}
+.pc input:focus-visible{outline:2px solid var(--cyan)}
+.pc .btn{width:100%;cursor:pointer;font:700 17px Manrope}
+.pc small{display:block;margin-top:14px;color:var(--mute)}
 @media(max-width:820px){.hero{grid-template-columns:1fr;padding-top:20px}.chip{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.ring{stroke-dasharray:var(--len) 999}}
 </style>
@@ -136,6 +144,10 @@ body.lock{overflow:hidden;height:100%}
 <div class="half r" aria-hidden="true"><svg viewBox="0 0 240 240"><circle class="ball" cx="120" cy="120" r="112"/><path class="seam" d="M120 8v224M8 120h224M40 40c36 30 36 130 0 160M200 40c-36 30-36 130 0 160"/></svg></div>
 </div>
 </div>
+<div id="porte" hidden><div class="pc"><span class="logo"><i></i>AXIOM</span>
+<div id="pf"><h2>Accès bêta</h2><p>Entre ton e-mail : tu reçois un lien pour te connecter, sans mot de passe.</p>
+<form id="pform"><input id="pmail" type="email" placeholder="ton@email.fr" autocomplete="email" required><button class="btn main" type="submit">Recevoir mon lien</button></form></div>
+<div id="pm" hidden><h2 id="pt"></h2><p id="pp"></p><button class="btn" id="pout" type="button">Changer d’adresse</button></div></div></div>
 <div class="wrap">
 <nav><a class="logo" href="#"><i></i>AXIOM</a><a class="btn" href="#tarif">S’abonner</a></nav>
 
@@ -203,8 +215,8 @@ body.lock{overflow:hidden;height:100%}
 
 <section id="tarif">
 <h2 style="text-align:center">Un seul forfait</h2>
-<p class="lead" style="text-align:center;margin-inline:auto">Sans engagement, résiliable en un clic. Tarif donné à titre d’exemple.</p>
-<div class="price"><b>9,99 €</b><span style="color:var(--mute)"> / mois</span>
+<p class="lead" style="text-align:center;margin-inline:auto">Sans engagement, résiliable en un clic. Accès gratuit pendant la bêta.</p>
+<div class="price"><b>29,99 €</b><span style="color:var(--mute)"> / mois</span>
 <ul><li>Tous les matchs du soir, mis à jour</li><li>Fiches joueurs et comparaisons</li><li>Alertes absences et back-to-back</li><li>Accès sur téléphone et ordinateur</li></ul>
 <a class="btn main" href="#">Commencer</a></div>
 </section>
@@ -222,6 +234,8 @@ body.lock{overflow:hidden;height:100%}
 </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script>
 var jeux=[
 ["LAL","DEN","02:00",[["J. Martin","Points","24,5",[1,1,0,1,1,1,0,1,1,1],"8/10",""],["T. Okafor","Rebonds","9,5",[1,0,1,1,1,0,1,1,1,1],"8/10","Incertain"]]],
@@ -287,6 +301,26 @@ function bruit(){if(!sonOn)return;try{var c=new (window.AudioContext||window.web
   setTimeout(function(){document.body.classList.remove("lock");i.style.display="none"},1900);}
  i.addEventListener("click",ouvrir);
  i.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();ouvrir()}});
+})();
+</script>
+<script>
+(function(){var c=window.AXIOM;if(!c||!c.url||!c.key)return;
+ var porte=document.getElementById("porte"),pf=document.getElementById("pf"),pm=document.getElementById("pm");
+ porte.hidden=false;
+ function msg(t,p){pf.hidden=true;pm.hidden=false;document.getElementById("pt").textContent=t;document.getElementById("pp").textContent=p}
+ if(!window.supabase){msg("Connexion indisponible","Recharge la page dans un instant.");return}
+ var sb=window.supabase.createClient(c.url,c.key);
+ function verifier(){sb.auth.getSession().then(function(r){var s=r.data.session;
+  if(!s){pm.hidden=true;pf.hidden=false;porte.hidden=false;return}
+  sb.from("testeurs").select("email").limit(1).then(function(q){
+   if(q.data&&q.data.length){porte.hidden=true}
+   else{porte.hidden=false;msg("Accès réservé","Ce compte ("+s.user.email+") n’est pas encore invité à la bêta.")}})})}
+ document.getElementById("pform").addEventListener("submit",function(e){e.preventDefault();
+  var m=document.getElementById("pmail").value.trim();
+  sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}}).then(function(r){
+   if(r.error)msg("Envoi impossible","Réessaie dans quelques minutes.");else msg("Regarde tes e-mails","Un lien de connexion t’a été envoyé à "+m+". Pense à vérifier les courriers indésirables.")})});
+ document.getElementById("pout").addEventListener("click",function(){sb.auth.signOut().then(verifier)});
+ sb.auth.onAuthStateChange(function(){verifier()});verifier();
 })();
 </script>
 </body>
