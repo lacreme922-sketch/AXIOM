@@ -137,6 +137,10 @@ body.lock{overflow:hidden;height:100%}
 .f input,.f select{flex:1;min-width:150px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1122;color:var(--ice);font:600 16px Manrope}
 .f button,.row button{cursor:pointer;background:#0b1122;color:var(--ice);font:700 15px Manrope}
 .row button{border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin-left:8px}
+#bc{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40}
+#ciel{position:fixed;inset:0;z-index:50;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px}
+#ciel[hidden]{display:none}#ciel svg{display:block;width:100%;max-width:520px;margin:0 auto}
+#ciel circle[data-i]{cursor:pointer}
 </style>
 </head>
 <body class="lock">
@@ -213,6 +217,20 @@ body.lock{overflow:hidden;height:100%}
 <p class="lead" id="bilan">Note tes analyses et leur résultat. Toi seul les vois.</p>
 <form class="f" id="fc"><input name="joueur" list="noms" placeholder="Joueur" required maxlength="60"><input name="note" placeholder="Ex. plus de 24,5 points" required maxlength="200"><button class="btn">Ajouter</button></form>
 <div class="log" id="lc"></div>
+</section>
+
+<section id="devine">
+<h2>Devine la série</h2>
+<p class="lead" id="dq">Disponible quand les matchs sont publiés.</p>
+<div class="f"><button class="btn" data-g="1">Passée</button><button class="btn" data-g="0">Manquée</button></div>
+<p class="lead" id="dr"></p>
+</section>
+
+<section id="wrapped">
+<h2>AXIOM Wrapped</h2>
+<p class="lead">Ton carnet résumé en une image à partager.</p>
+<div class="f"><button type="button" id="wg">Créer mon résumé</button><button type="button" id="ws" hidden>Partager</button></div>
+<canvas id="wv" width="1080" height="1920" hidden style="width:100%;max-width:300px;border-radius:18px"></canvas>
 </section>
 
 <section id="chaleur">
@@ -430,6 +448,63 @@ $("ls").addEventListener("click",function(){
  var f=new File([u],"axiom-story.png",{type:"image/png"});
  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
  else{var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}});
+window.apres();
+})();
+</script>
+<button class="btn" id="bc" type="button">✦ La Carte</button>
+<div id="ciel" hidden><button class="btn" id="cx" type="button">Fermer</button>
+<h2>Carte du ciel</h2><p class="lead">Touche une étoile. Touches-en une deuxième pour un duel. Orange : série fragile.</p>
+<div id="cs"></div><div id="ci"></div></div>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(x){return"&#"+x.charCodeAt(0)+";"})}
+function lab(){return window.lab||[]}
+function info(p){var v=p[2],l=p[1],ok=v.filter(function(a){return a>l}),juste=ok.filter(function(a){return a-l<=1.5}).length;
+ return {ok:ok.length,n:v.length,taux:v.length?ok.length/v.length:0,fragile:ok.length>0&&juste/ok.length>=.4,juste:juste}}
+function ecg(p){var v=p[2],l=p[1],max=Math.max.apply(null,v.concat(l))||1,n=v.length;
+ function y(a){return 74-68*a/max}
+ var d="";v.forEach(function(a,i){var x=300*i/n,w=300/n;d+=(i?"L":"M")+x+" "+y(l)+"L"+(x+w*.35)+" "+y(l)+"L"+(x+w*.55)+" "+y(a)+"L"+(x+w*.75)+" "+y(l)});
+ return '<svg viewBox="0 0 300 80" style="width:100%"><line x1="0" x2="300" y1="'+y(l)+'" y2="'+y(l)+'" stroke="#fff" stroke-dasharray="3 3" opacity=".35"/><path d="'+d+'" fill="none" stroke="#29e1ff" stroke-width="1.6" pathLength="1" stroke-dasharray="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="2s" repeatCount="indefinite"/></path></svg>'}
+function fiche(p){var f=info(p);return '<div class="game"><b>'+esc(p[0])+'</b><p>Plus de '+String(p[1]).replace(".",",")+" "+esc(p[3])+" : "+f.ok+"/"+f.n+(f.fragile?' · <b style="color:#ffb347">Fragile : '+f.juste+" réussite(s) de justesse</b>":"")+"</p>"+ecg(p)+"</div>"}
+var choix=[];
+function ciel(){var vu={},h="",nb=jeux.length||1,haut=Math.ceil(nb/2)*200;
+ jeux.forEach(function(g,k){var cx=100+200*(k%2),cy=100+200*Math.floor(k/2),pts=[],et="";
+  var noms=g[3].map(function(p){return p[0]}).filter(function(n){if(vu[n])return false;return vu[n]=1});
+  noms.forEach(function(n,j){var i=lab().findIndex(function(q){return q[0]===n});if(i<0)return;
+   var f=info(lab()[i]),a=j/noms.length*6.28+k,d=35+(j%3)*18,x=cx+d*Math.cos(a),y=cy+d*Math.sin(a),c=f.fragile?"#ffb347":"#bfefff",r=3+7*f.taux;
+   pts.push(x+","+y);
+   et+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.2)+'" fill="'+c+'" opacity="'+(.08+.2*f.taux)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+(.35+.65*f.taux)+'"'+(choix.indexOf(i)>-1?' stroke="#7b5cff" stroke-width="4"':'')+'/><circle data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="17" fill="transparent"/><text x="'+x+'" y="'+(y+r+11)+'" fill="#9fb0d0" font-size="9" text-anchor="middle">'+esc(n)+"</text>"});
+  h+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="#29e1ff" opacity=".2"/>'+et+'<text x="'+cx+'" y="'+(cy-88)+'" fill="#7b8ab0" font-size="10" text-anchor="middle">'+esc(g[0]+" · "+g[1])+"</text>"});
+ $("cs").innerHTML=lab().length?'<svg viewBox="0 0 400 '+haut+'">'+h+"</svg>":'<p class="lead">Le ciel s’allume quand les matchs sont publiés.</p>';
+ var sel=choix.map(function(i){return lab()[i]}),t="";
+ if(sel.length===2){var a=info(sel[0]),b=info(sel[1]);t='<h3>Duel : '+(a.taux===b.taux?"égalité":esc(sel[a.taux>b.taux?0:1][0])+" plus régulier sur sa ligne")+"</h3>"}
+ $("ci").innerHTML=t+sel.map(fiche).join("")}
+$("bc").onclick=function(){$("ciel").hidden=false;document.body.style.overflow="hidden";ciel()};
+$("cx").onclick=function(){$("ciel").hidden=true;document.body.style.overflow=""};
+$("cs").addEventListener("click",function(e){var i=e.target.getAttribute("data-i");if(i===null)return;i=+i;
+ if(choix.indexOf(i)<0){choix.push(i);if(choix.length>2)choix.shift()}else choix.splice(choix.indexOf(i),1);ciel();$("ci").scrollIntoView({behavior:"smooth",block:"nearest"})});
+var q=null,serie=0;
+function question(){var l=lab().filter(function(p){return p[2].length});if(!l.length)return;var p=l[Math.random()*l.length|0],i=Math.random()*p[2].length|0;q={p:p,v:p[2][i]};
+ $("dq").textContent=p[0]+" : sur l’un de ses matchs récents (il y a "+(p[2].length-i)+" match(s)), a-t-il fait plus de "+String(p[1]).replace(".",",")+" "+p[3]+" ?"}
+document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){if(!q)return;var ok=(q.v>q.p[1])===(b.dataset.g==="1");serie=ok?serie+1:0;
+ $("dr").textContent=(ok?"Bien vu":"Raté")+" : "+q.p[0]+" avait fait "+q.v+". Série : "+serie;question()}});
+$("wg").onclick=function(){if(!window.sb)return;sb.from("carnet").select("*").then(function(r){
+ var d=r.data||[],fin=d.filter(function(e){return e.resultat}),ok=fin.filter(function(e){return e.resultat==="ok"}).length,c={},top="";
+ d.forEach(function(e){c[e.joueur]=(c[e.joueur]||0)+1;if(!top||c[e.joueur]>c[top])top=e.joueur});
+ var cv=$("wv"),x=cv.getContext("2d");function t(v,y,s,col){x.fillStyle=col||"#eef4ff";x.font="800 "+s+"px Manrope,sans-serif";x.textAlign="center";x.fillText(v,540,y,980)}
+ x.fillStyle="#070b18";x.fillRect(0,0,1080,1920);t("AXIOM WRAPPED",250,90,"#29e1ff");t(d.length,620,260);t("analyses notées",720,56,"#9fb0d0");
+ t(ok+"/"+fin.length,1050,200,"#7b5cff");t("réussies",1140,56,"#9fb0d0");t("Joueur le plus suivi",1420,48,"#9fb0d0");t(top||"Aucun",1520,90);
+ cv.hidden=false;$("ws").hidden=false})};
+$("ws").onclick=function(){var b=atob($("wv").toDataURL().split(",")[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ var f=new File([u],"axiom-wrapped.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+ else{var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}};
+var avant=window.apres;
+window.apres=function(){avant();
+ $("mine").querySelectorAll(".game").forEach(function(c){var b=c.querySelector(".star");if(!b||c.querySelector("svg"))return;
+  var p=lab().filter(function(p){return p[0]===b.getAttribute("data-n")})[0];if(p)c.insertAdjacentHTML("beforeend",ecg(p))});
+ if(!q)question()};
 window.apres();
 })();
 </script>
