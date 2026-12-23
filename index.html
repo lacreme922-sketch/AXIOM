@@ -141,10 +141,10 @@ body.lock{overflow:hidden;height:100%}
 #ciel{position:fixed;inset:0;z-index:50;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px}
 #ciel[hidden]{display:none}#ciel svg{display:block;width:100%;max-width:520px;margin:0 auto}
 #ciel circle[data-i]{cursor:pointer}@keyframes scint{50%{opacity:.6}}.scint{animation:scint 3s ease-in-out infinite}
-.or{position:absolute;left:0;top:0;bottom:0;z-index:-1;transition:width 1.5s;overflow:hidden;background:linear-gradient(90deg,rgba(191,149,63,.04),rgba(212,175,85,.32));-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}
-.or.plein{-webkit-mask:none;background:linear-gradient(135deg,rgba(122,88,22,.6),rgba(201,162,72,.5) 45%,rgba(252,234,166,.55) 55%,rgba(140,102,28,.55))}
-.or.plein:after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,248,214,.45),transparent);animation:reflet 3.5s ease-in-out infinite}
-@keyframes reflet{55%,100%{left:120%}}
+.or{position:absolute;left:0;top:0;bottom:0;z-index:-1;transition:width 1.5s;overflow:hidden;border-radius:14px;background:linear-gradient(90deg,rgba(255,213,74,.06),rgba(255,213,74,.4))}
+.or.plein{background:linear-gradient(90deg,rgba(255,193,37,.35),rgba(255,213,74,.65))}
+.or b{position:absolute;color:#fff6cf;text-shadow:0 0 8px #ffd54a;opacity:0;animation:etinc 2.4s ease-in-out infinite}
+@keyframes etinc{50%{opacity:1;transform:scale(1.25)}}
 </style>
 </head>
 <body class="lock">
@@ -241,6 +241,19 @@ body.lock{overflow:hidden;height:100%}
 <h2>La Comète</h2>
 <p class="lead">Les joueurs qui enchaînent : plus la traînée est longue, plus la série est longue.</p>
 <div class="log" id="co"></div>
+</section>
+
+<section id="supernova">
+<h2>Supernova</h2>
+<p class="lead">Les plus gros dépassements au dernier match de chaque joueur.</p>
+<div class="log" id="sn"></div>
+<div class="f"><button type="button" id="snp">Partager en story</button></div>
+</section>
+
+<section id="monciel">
+<h2>Mon ciel</h2>
+<p class="lead">Les joueurs que tu suis avec ☆. Touche une étoile.</p>
+<div id="mc"></div><p class="lead" id="mct" style="text-align:center"></p>
 </section>
 
 <section id="chaleur">
@@ -490,7 +503,8 @@ function peindre(){
   var m=t.textContent.match(/Plus de ([\d,.]+) · (.+)/),lv=(window.live||{})[b.getAttribute("data-n")];if(!m||!lv||!cle[m[2].trim()])return;
   var l=parseFloat(m[1].replace(",",".")),v=lv[cle[m[2].trim()]]||0,ok=v>l,pct=Math.min(v/(l+.5),1)*100;
   c.style.position="relative";c.style.isolation="isolate";c.style.overflow="hidden";
-  var o=c.querySelector(".or");if(!o){o=document.createElement("i");o.className="or";c.appendChild(o);o.offsetWidth}
+  var o=c.querySelector(".or");if(!o){o=document.createElement("i");o.className="or";c.appendChild(o);c.style.borderRadius="14px";
+   for(var n=0;n<9;n++){var et=document.createElement("b");et.textContent="✦";et.style.cssText="left:"+(5+n*10.5)+"%;top:"+(8+(n*37)%72)+"%;font-size:"+(7+n%3*3)+"px;animation-delay:-"+(n*.55%2.4)+"s";o.appendChild(et)}o.offsetWidth}
   o.classList.toggle("plein",ok);o.style.width=pct+"%";
   var e=c.querySelector(".enj");if(!e){e=document.createElement("div");e.className="enj";e.style.cssText="font-weight:800;padding:4px 8px";c.appendChild(e)}
   e.textContent=(lv.fini?"Terminé : ":"En direct : ")+v+" / "+String(l).replace(".",",")+(ok?" ✓ Passée":lv.fini?" ✗ Manquée":"")})}
@@ -561,8 +575,34 @@ function cometes(){
  var l=lab().map(function(p){var v=p[2],n=0;for(var i=v.length-1;i>=0&&v[i]>p[1];i--)n++;return [n,p]}).filter(function(a){return a[0]>=3}).sort(function(a,b){return b[0]-a[0]}).slice(0,6);
  $("co").innerHTML=l.map(function(a){var n=a[0],p=a[1],x=20+28*Math.min(n,10);
   return '<div style="padding:10px 0"><b>'+esc(p[0])+'</b> · '+n+" d’affilée à plus de "+String(p[1]).replace(".",",")+" "+esc(p[3])+'<svg viewBox="0 0 320 30" style="display:block;width:100%"><defs><linearGradient id="tr'+n+'" gradientUnits="userSpaceOnUse" x1="0" x2="'+x+'"><stop offset="0" stop-color="#7b5cff" stop-opacity="0"/><stop offset="1" stop-color="#29e1ff"/></linearGradient></defs><path d="M0 15L'+x+' 8V22Z" fill="url(#tr'+n+')"/><circle cx="'+x+'" cy="15" r="11" fill="#29e1ff" opacity=".3"/><circle cx="'+x+'" cy="15" r="6" fill="#fff"/></svg></div>'}).join("")||'<div class="row"><span>Pas de série de 3 ou plus pour l’instant.</span></div>'}
+var novas=[];
+function fr(v){return String(v).replace(".",",")}
+function supernova(){
+ novas=lab().filter(function(p){return p[2].length}).map(function(p){var v=p[2][p[2].length-1];return [v-p[1],v,p]}).filter(function(a){return a[0]>0}).sort(function(a,b){return b[0]-a[0]}).slice(0,5);
+ $("sn").innerHTML=novas.map(function(a){var p=a[2],r="";for(var k=0;k<12;k++){var t=k*.5236,d=k%2?14:22;r+="M24 24L"+(24+d*Math.cos(t))+" "+(24+d*Math.sin(t))}
+  return '<div style="display:flex;gap:12px;align-items:center;padding:10px 0"><svg class="scint" viewBox="0 0 48 48" width="48" height="48" style="flex:none"><circle cx="24" cy="24" r="14" fill="#7b5cff" opacity=".35"/><path d="'+r+'" stroke="#ffd54a" stroke-width="1.5"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg><div><b>'+esc(p[0])+"</b><br>"+a[1]+" "+esc(p[3])+" pour une ligne à "+fr(p[1])+" (+"+fr(a[0])+")</div></div>"}).join("")||'<div class="row"><span>Pas encore de supernova.</span></div>'}
+$("snp").onclick=function(){if(!novas.length)return;var cv=document.createElement("canvas");cv.width=1080;cv.height=1920;var x=cv.getContext("2d");
+ function t(v,y,z,c){x.fillStyle=c||"#eef4ff";x.font="800 "+z+"px Manrope,sans-serif";x.textAlign="center";x.fillText(v,540,y,980)}
+ x.fillStyle="#070b18";x.fillRect(0,0,1080,1920);t("AXIOM · SUPERNOVA",220,70,"#29e1ff");
+ novas.forEach(function(a,i){t(a[2][0],440+i*270,70);t(a[1]+" "+a[2][3]+" (ligne "+fr(a[2][1])+")",530+i*270,50,"#ffd54a")});
+ var b=atob(cv.toDataURL().split(",")[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ var f=new File([u],"axiom-supernova.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+ else{var l=document.createElement("a");l.href=URL.createObjectURL(f);l.download=f.name;l.click()}};
+function monciel(){
+ var l=favs.map(function(n){return lab().filter(function(p){return p[0]===n})[0]}).filter(Boolean),h="",pts=[];
+ $("mct").textContent="";
+ if(!l.length){$("mc").innerHTML='<div class="empty">Suis un joueur avec ☆ pour allumer ton ciel.</div>';return}
+ for(var k=0;k<140;k++)h+='<circle cx="'+(k*137.5)%400+'" cy="'+(k*61.7)%300+'" r=".8" fill="#fff" opacity="'+(.2+(k%5)*.12)+'"/>';
+ l.forEach(function(p,j){var a=j*2.4,d=l.length>1?45+95*(j+1)/l.length:0;pts.push([200+d*Math.cos(a)*1.2,150+d*Math.sin(a)*.85,p])});
+ h+='<polyline points="'+pts.map(function(q){return q[0]+","+q[1]}).join(" ")+'" fill="none" stroke="#8fe9ff" opacity=".4"/>';
+ pts.forEach(function(q){var f=info(q[2]),r=4+8*f.taux,x=q[0],y=q[1];
+  h+='<circle cx="'+x+'" cy="'+y+'" r="'+r*3+'" fill="#29e1ff" opacity=".18"/><path class="scint" d="M'+(x-r*2.5)+" "+y+"H"+(x+r*2.5)+"M"+x+" "+(y-r*2.5)+"V"+(y+r*2.5)+'" stroke="#cfeaff"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.7+'" fill="#fff"/><circle data-n="'+esc(q[2][0])+'" cx="'+x+'" cy="'+y+'" r="24" fill="transparent"/>'});
+ $("mc").innerHTML='<svg viewBox="0 0 400 300" style="width:100%;border-radius:22px;background:radial-gradient(ellipse,#2f2787,#070a24)">'+h+"</svg>"}
+$("mc").addEventListener("click",function(e){var n=e.target.getAttribute("data-n");if(!n)return;
+ $("mct").textContent=n+" · "+lab().filter(function(p){return p[0]===n}).map(function(p){var f=info(p);return p[3]+" "+f.ok+"/"+f.n}).join(" · ")});
 var avant=window.apres;
-window.apres=function(){avant();cometes();
+window.apres=function(){avant();cometes();supernova();monciel();
  $("mine").querySelectorAll(".game").forEach(function(c){var b=c.querySelector(".star");if(!b||c.querySelector("svg"))return;
   var p=lab().filter(function(p){return p[0]===b.getAttribute("data-n")})[0];if(p)c.insertAdjacentHTML("beforeend",ecg(p))});
  if(!q)question()};
