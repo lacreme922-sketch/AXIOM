@@ -322,6 +322,7 @@ fetch("data/soiree.json",{cache:"no-store"}).then(function(r){return r.json()}).
  jeux=d.jeux.map(function(g){return [g.ext,g.dom,new Date(g.heure).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}),
   g.joueurs.map(function(p){if(!seen[p.nom]){seen[p.nom]=1;joueurs.push([p.nom,p.ligne,p.trente])}
    return [p.nom,p.marche,String(p.ligne).replace(".",","),p.seq,p.reussis+"/"+p.n,p.drapeau]})]});
+ window.lab=[];d.jeux.forEach(function(g){g.joueurs.forEach(function(p){if(!window.lab.some(function(q){return q[0]===p.nom&&q[3]===p.marche}))window.lab.push([p.nom,p.ligne,p.trente,p.marche])})});
  window.reel=true;cur=0;dessiner();chaleur();
  var l=document.getElementById("note");if(l)l.textContent="Mis à jour à "+new Date(d.misAJour).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"})+" (heure de Paris). Taux de 80 % sur les 10 derniers matchs."}).catch(function(){});
 var sonOn=false;
@@ -399,12 +400,12 @@ apres();
 (function(){
 function $(i){return document.getElementById(i)}
 var sel=$("lj"),r=$("lr"),cv=$("lv"),x=cv.getContext("2d"),t=1,raf;
-function joueur(){return joueurs[sel.value]||joueurs[0]}
-function marche(n){var m="";jeux.forEach(function(g){g[3].forEach(function(p){if(p[0]===n)m=p[1]})});return m}
+function liste_(){return window.lab||[]}
+function joueur(){return liste_()[sel.value]||liste_()[0]}
 function txt(v,y,taille,c){x.fillStyle=c||"#eef4ff";x.font="800 "+taille+"px Manrope,sans-serif";x.textAlign="center";x.fillText(v,540,y,980)}
 function dessin(){
- var p=joueur(),v=p[2],l=+r.value,n=v.length,ok=v.filter(function(a){return a>l}).length,max=Math.max.apply(null,v)||1;
- var lf=String(l).replace(".",","),m=marche(p[0]);
+ var p=joueur();if(!p)return;var v=p[2],l=+r.value,n=v.length,ok=v.filter(function(a){return a>l}).length,max=Math.max.apply(null,v)||1;
+ var lf=String(l).replace(".",","),m=p[3];
  x.fillStyle="#070b18";x.fillRect(0,0,1080,1920);
  txt("AXIOM",180,80,"#29e1ff");txt(p[0],330,90);txt("Plus de "+lf+" "+m,430,54,"#9fb0d0");
  var g=x.createLinearGradient(140,600,940,1400);g.addColorStop(0,"#29e1ff");g.addColorStop(1,"#7b5cff");
@@ -416,10 +417,10 @@ function dessin(){
  $("lt").textContent="Plus de "+lf+" "+m+" : "+ok+" sur "+n+" derniers matchs";
  $("ld").innerHTML=v.map(function(a){return '<i style="flex:1;height:28px;border-radius:4px;background:'+(a>l?"#2fd98b":"#ff5c6c")+'"></i>'}).join("")}
 function anime(){cancelAnimationFrame(raf);var d=null;raf=requestAnimationFrame(function f(h){d=d||h;t=Math.min((h-d)/700,1);dessin();if(t<1)raf=requestAnimationFrame(f)})}
-function choisir(){var p=joueur(),v=p[2];r.min=.5;r.max=Math.ceil(Math.max.apply(null,v))+.5;r.value=p[1];anime()}
+function choisir(){var p=joueur();if(!p)return;var v=p[2];r.min=.5;r.max=Math.ceil(Math.max.apply(null,v))+.5;r.value=p[1];anime()}
 var avant=window.apres,liste="";
 window.apres=function(){avant();
- var h=joueurs.map(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=p[0];return o.outerHTML}).join("");
+ var h=liste_().map(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=p[0]+" · "+p[3];return o.outerHTML}).join("");
  if(h===liste)return;liste=h;sel.innerHTML=h;choisir()};
 sel.addEventListener("change",choisir);
 r.addEventListener("input",function(){cancelAnimationFrame(raf);t=1;dessin()});
