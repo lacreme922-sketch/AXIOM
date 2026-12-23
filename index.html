@@ -141,6 +141,10 @@ body.lock{overflow:hidden;height:100%}
 #ciel{position:fixed;inset:0;z-index:50;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px}
 #ciel[hidden]{display:none}#ciel svg{display:block;width:100%;max-width:520px;margin:0 auto}
 #ciel circle[data-i]{cursor:pointer}@keyframes scint{50%{opacity:.6}}.scint{animation:scint 3s ease-in-out infinite}
+.or{position:absolute;left:0;top:0;bottom:0;z-index:-1;transition:width 1.5s;overflow:hidden;background:linear-gradient(90deg,rgba(191,149,63,.04),rgba(212,175,85,.32));-webkit-mask:linear-gradient(90deg,#000 85%,transparent)}
+.or.plein{-webkit-mask:none;background:linear-gradient(135deg,rgba(122,88,22,.6),rgba(201,162,72,.5) 45%,rgba(252,234,166,.55) 55%,rgba(140,102,28,.55))}
+.or.plein:after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,248,214,.45),transparent);animation:reflet 3.5s ease-in-out infinite}
+@keyframes reflet{55%,100%{left:120%}}
 </style>
 </head>
 <body class="lock">
@@ -231,6 +235,12 @@ body.lock{overflow:hidden;height:100%}
 <p class="lead">Ton carnet résumé en une image à partager.</p>
 <div class="f"><button type="button" id="wg">Créer mon résumé</button><button type="button" id="ws" hidden>Partager</button></div>
 <canvas id="wv" width="1080" height="1920" hidden style="width:100%;max-width:300px;border-radius:18px"></canvas>
+</section>
+
+<section id="comete">
+<h2>La Comète</h2>
+<p class="lead">Les joueurs qui enchaînent : plus la traînée est longue, plus la série est longue.</p>
+<div class="log" id="co"></div>
 </section>
 
 <section id="chaleur">
@@ -479,9 +489,9 @@ function peindre(){
   var b=c.querySelector(".star"),t=c.querySelector(".tag");if(!b||!t)return;
   var m=t.textContent.match(/Plus de ([\d,.]+) · (.+)/),lv=(window.live||{})[b.getAttribute("data-n")];if(!m||!lv||!cle[m[2].trim()])return;
   var l=parseFloat(m[1].replace(",",".")),v=lv[cle[m[2].trim()]]||0,ok=v>l,pct=Math.min(v/(l+.5),1)*100;
-  c.style.backgroundImage=ok?"linear-gradient(90deg,rgba(255,193,37,.35),rgba(255,213,74,.65))":"linear-gradient(90deg,rgba(255,213,74,.06),rgba(255,213,74,.4))";
-  c.style.backgroundRepeat="no-repeat";c.style.backgroundSize=pct+"% 100%";c.style.borderRadius="14px";
-  c.style.boxShadow=ok?"0 0 0 2px #ffd54a,0 0 18px rgba(255,213,74,.6)":"";
+  c.style.position="relative";c.style.isolation="isolate";c.style.overflow="hidden";
+  var o=c.querySelector(".or");if(!o){o=document.createElement("i");o.className="or";c.appendChild(o);o.offsetWidth}
+  o.classList.toggle("plein",ok);o.style.width=pct+"%";
   var e=c.querySelector(".enj");if(!e){e=document.createElement("div");e.className="enj";e.style.cssText="font-weight:800;padding:4px 8px";c.appendChild(e)}
   e.textContent=(lv.fini?"Terminé : ":"En direct : ")+v+" / "+String(l).replace(".",",")+(ok?" ✓ Passée":lv.fini?" ✗ Manquée":"")})}
 function direct(){
@@ -547,8 +557,12 @@ $("ws").onclick=function(){var b=atob($("wv").toDataURL().split(",")[1]),u=new U
  var f=new File([u],"axiom-wrapped.png",{type:"image/png"});
  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
  else{var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}};
+function cometes(){
+ var l=lab().map(function(p){var v=p[2],n=0;for(var i=v.length-1;i>=0&&v[i]>p[1];i--)n++;return [n,p]}).filter(function(a){return a[0]>=3}).sort(function(a,b){return b[0]-a[0]}).slice(0,6);
+ $("co").innerHTML=l.map(function(a){var n=a[0],p=a[1],x=20+28*Math.min(n,10);
+  return '<div style="padding:10px 0"><b>'+esc(p[0])+'</b> · '+n+" d’affilée à plus de "+String(p[1]).replace(".",",")+" "+esc(p[3])+'<svg viewBox="0 0 320 30" style="display:block;width:100%"><defs><linearGradient id="tr'+n+'" gradientUnits="userSpaceOnUse" x1="0" x2="'+x+'"><stop offset="0" stop-color="#7b5cff" stop-opacity="0"/><stop offset="1" stop-color="#29e1ff"/></linearGradient></defs><path d="M0 15L'+x+' 8V22Z" fill="url(#tr'+n+')"/><circle cx="'+x+'" cy="15" r="11" fill="#29e1ff" opacity=".3"/><circle cx="'+x+'" cy="15" r="6" fill="#fff"/></svg></div>'}).join("")||'<div class="row"><span>Pas de série de 3 ou plus pour l’instant.</span></div>'}
 var avant=window.apres;
-window.apres=function(){avant();
+window.apres=function(){avant();cometes();
  $("mine").querySelectorAll(".game").forEach(function(c){var b=c.querySelector(".star");if(!b||c.querySelector("svg"))return;
   var p=lab().filter(function(p){return p[0]===b.getAttribute("data-n")})[0];if(p)c.insertAdjacentHTML("beforeend",ecg(p))});
  if(!q)question()};
