@@ -474,17 +474,30 @@ function avance(n){var lv=(window.live||{})[n];if(!lv)return null;
  var st=lab().filter(function(q){return q[0]===n});
  return st.reduce(function(t,q){return t+Math.min((lv[cle[q[3]]]||0)/(+q[1]+.5),1)},0)/(st.length||1)}
 function json(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function peindre(){
+ document.querySelectorAll(".pl").forEach(function(c){
+  var b=c.querySelector(".star"),t=c.querySelector(".tag");if(!b||!t)return;
+  var m=t.textContent.match(/Plus de ([\d,.]+) · (.+)/),lv=(window.live||{})[b.getAttribute("data-n")];if(!m||!lv||!cle[m[2].trim()])return;
+  var l=parseFloat(m[1].replace(",",".")),v=lv[cle[m[2].trim()]]||0,ok=v>l,pct=Math.min(v/(l+.5),1)*100;
+  c.style.backgroundImage=ok?"linear-gradient(90deg,rgba(255,193,37,.35),rgba(255,213,74,.65))":"linear-gradient(90deg,rgba(255,213,74,.06),rgba(255,213,74,.4))";
+  c.style.backgroundRepeat="no-repeat";c.style.backgroundSize=pct+"% 100%";c.style.borderRadius="14px";
+  c.style.boxShadow=ok?"0 0 0 2px #ffd54a,0 0 18px rgba(255,213,74,.6)":"";
+  var e=c.querySelector(".enj");if(!e){e=document.createElement("div");e.className="enj";e.style.cssText="font-weight:800;padding:4px 8px";c.appendChild(e)}
+  e.textContent=(lv.fini?"Terminé : ":"En direct : ")+v+" / "+String(l).replace(".",",")+(ok?" ✓ Passée":lv.fini?" ✗ Manquée":"")})}
 function direct(){
- if($("ciel").hidden||match<0)return;var g=jeux[match];
+ if(document.hidden||!window.reel)return;
  json(ESPN+"scoreboard").then(function(d){
-  var e=(d.events||[]).filter(function(e){var a=e.competitions[0].competitors.map(function(c){return c.team.abbreviation});return a.indexOf(g[0])>-1&&a.indexOf(g[1])>-1})[0];
-  if(!e||e.status.type.state==="pre")return;
-  return json(ESPN+"summary?event="+e.id).then(function(x){
-   window.live=window.live||{};
-   x.boxscore.players.forEach(function(t){var st=t.statistics[0],noms=st.labels||st.names;
-    st.athletes.forEach(function(a){if(!a.stats||!a.stats.length)return;var o={fini:e.status.type.state==="post"};
-     noms.forEach(function(k,i){o[k]=parseInt(a.stats[i],10)||0});window.live[a.athlete.displayName]=o})});
-   var j=JSON.stringify(window.live);if(j!==avantLive&&jeux[match]===g){avantLive=j;var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}})}).catch(function(){})}
+  return Promise.all((d.events||[]).filter(function(e){var a=e.competitions[0].competitors.map(function(c){return c.team.abbreviation});
+    return e.status.type.state!=="pre"&&jeux.some(function(g){return a.indexOf(g[0])>-1&&a.indexOf(g[1])>-1})}).map(function(e){
+   return json(ESPN+"summary?event="+e.id).then(function(x){
+    window.live=window.live||{};
+    x.boxscore.players.forEach(function(t){var st=t.statistics[0],noms=st.labels||st.names;
+     st.athletes.forEach(function(a){if(!a.stats||!a.stats.length)return;var o={fini:e.status.type.state==="post"};
+      noms.forEach(function(k,i){o[k]=parseInt(a.stats[i],10)||0});window.live[a.athlete.displayName]=o})})})}))
+ }).then(function(){peindre();var k=JSON.stringify(window.live||{});
+  if(k!==avantLive&&!$("ciel").hidden&&match>=0){var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}avantLive=k}).catch(function(){})}
+var ancien=window.apres,lance=false;
+window.apres=function(){ancien();peindre();if(window.reel&&!lance){lance=true;direct()}};
 setInterval(direct,30000);
 function nom(n){return lab().filter(function(p){return p[0]===n})[0]}
 function ciel(){
