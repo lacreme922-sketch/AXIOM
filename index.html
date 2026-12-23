@@ -164,6 +164,8 @@ body.lock{overflow:hidden;height:100%}
 .page{position:fixed;inset:0;z-index:45;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px}
 .page[hidden]{display:none}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+body.testeur .game.locked .pl{filter:none;pointer-events:auto;user-select:auto}
+body.testeur .unl{display:none}
 </style>
 </head>
 <body class="lock">
@@ -411,7 +413,7 @@ function bruit(){if(!sonOn)return;try{var c=new (window.AudioContext||window.web
  function verifier(){sb.auth.getSession().then(function(r){var s=r.data.session;
   if(!s){pm.hidden=true;pf.hidden=false;porte.hidden=false;return}
   sb.from("testeurs").select("email").limit(1).then(function(q){
-   if(q.data&&q.data.length){porte.hidden=true;charger()}
+   if(q.data&&q.data.length){porte.hidden=true;document.body.classList.add("testeur");charger()}
    else{porte.hidden=false;msg("Accès réservé","Ce compte ("+s.user.email+") n’est pas encore invité à la bêta.")}})})}
  document.getElementById("pform").addEventListener("submit",function(e){e.preventDefault();
   var m=document.getElementById("pmail").value.trim();
