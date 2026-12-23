@@ -340,7 +340,7 @@ fetch("data/soiree.json",{cache:"no-store"}).then(function(r){return r.json()}).
  jeux=d.jeux.map(function(g){return [g.ext,g.dom,new Date(g.heure).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"}),
   g.joueurs.map(function(p){if(!seen[p.nom]){seen[p.nom]=1;joueurs.push([p.nom,p.ligne,p.trente])}
    return [p.nom,p.marche,String(p.ligne).replace(".",","),p.seq,p.reussis+"/"+p.n,p.drapeau]})]});
- window.lab=[];d.jeux.forEach(function(g){g.joueurs.forEach(function(p){if(!window.lab.some(function(q){return q[0]===p.nom&&q[3]===p.marche}))window.lab.push([p.nom,p.ligne,p.trente,p.marche])})});
+ window.lab=[];d.jeux.forEach(function(g){g.joueurs.forEach(function(p){if(!window.lab.some(function(q){return q[0]===p.nom&&q[3]===p.marche}))window.lab.push([p.nom,p.ligne,(p.trente||[]).slice(0,10).reverse(),p.marche])})});
  window.equipes={};d.jeux.forEach(function(g){g.joueurs.forEach(function(p){if(p.equipe)window.equipes[p.nom]=p.equipe})});
  window.reel=true;cur=0;dessiner();chaleur();
  var l=document.getElementById("note");if(l)l.textContent="Mis à jour à "+new Date(d.misAJour).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"})+" (heure de Paris). Taux de 80 % sur les 10 derniers matchs."}).catch(function(){});
@@ -454,7 +454,7 @@ window.apres();
 </script>
 <button class="btn" id="bc" type="button">✦ La Carte</button>
 <div id="ciel" hidden><button class="btn" id="cx" type="button">Fermer</button>
-<h2>Carte du ciel</h2><p class="lead">Choisis un match, puis touche une étoile. Plus elle est grande, plus le joueur est régulier. Orange : série fragile.</p>
+<h2>Carte du ciel</h2><p class="lead">Choisis un match, puis touche une étoile. Avant le match, la taille montre la régularité. En direct, l’étoile grossit vers l’objectif et devient dorée quand il est atteint.</p>
 <div id="cs"></div><div id="ci"></div></div>
 <script>
 (function(){
@@ -468,7 +468,24 @@ function ecg(p){var v=p[2],l=p[1],max=Math.max.apply(null,v.concat(l))||1,n=v.le
  var d="";v.forEach(function(a,i){var x=300*i/n,w=300/n;d+=(i?"L":"M")+x+" "+y(l)+"L"+(x+w*.35)+" "+y(l)+"L"+(x+w*.55)+" "+y(a)+"L"+(x+w*.75)+" "+y(l)});
  return '<svg viewBox="0 0 300 80" style="width:100%"><line x1="0" x2="300" y1="'+y(l)+'" y2="'+y(l)+'" stroke="#fff" stroke-dasharray="3 3" opacity=".35"/><path d="'+d+'" fill="none" stroke="#29e1ff" stroke-width="1.6" pathLength="1" stroke-dasharray="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="2s" repeatCount="indefinite"/></path></svg>'}
 function fiche(p){var f=info(p);return '<div class="game"><b>'+esc(p[0])+'</b><p>Plus de '+String(p[1]).replace(".",",")+" "+esc(p[3])+" : "+f.ok+"/"+f.n+(f.fragile?' · <b style="color:#ffb347">Fragile : '+f.juste+" réussite(s) de justesse</b>":"")+"</p>"+ecg(p)+"</div>"}
-var match=-1,vue=null;
+var match=-1,vue=null,avantLive="";
+var cle={"Points":"PTS","Rebonds":"REB","Passes":"AST","3 points":"3PT"},ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/";
+function avance(n){var lv=(window.live||{})[n];if(!lv)return null;
+ var st=lab().filter(function(q){return q[0]===n});
+ return st.reduce(function(t,q){return t+Math.min((lv[cle[q[3]]]||0)/(+q[1]+.5),1)},0)/(st.length||1)}
+function json(u){return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function direct(){
+ if($("ciel").hidden||match<0)return;var g=jeux[match];
+ json(ESPN+"scoreboard").then(function(d){
+  var e=(d.events||[]).filter(function(e){var a=e.competitions[0].competitors.map(function(c){return c.team.abbreviation});return a.indexOf(g[0])>-1&&a.indexOf(g[1])>-1})[0];
+  if(!e||e.status.type.state==="pre")return;
+  return json(ESPN+"summary?event="+e.id).then(function(x){
+   window.live=window.live||{};
+   x.boxscore.players.forEach(function(t){var st=t.statistics[0],noms=st.labels||st.names;
+    st.athletes.forEach(function(a){if(!a.stats||!a.stats.length)return;var o={fini:e.status.type.state==="post"};
+     noms.forEach(function(k,i){o[k]=parseInt(a.stats[i],10)||0});window.live[a.athlete.displayName]=o})});
+   var j=JSON.stringify(window.live);if(j!==avantLive&&jeux[match]===g){avantLive=j;var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}})}).catch(function(){})}
+setInterval(direct,30000);
 function nom(n){return lab().filter(function(p){return p[0]===n})[0]}
 function ciel(){
  $("ci").innerHTML="";
@@ -481,8 +498,8 @@ function ciel(){
   if(l.length===1){x=200;y=320}pos.push([x,y]);
   var e=(window.equipes||{})[p[0]];if(e){if(dern[e])lignes+='<line x1="'+dern[e][0]+'" y1="'+dern[e][1]+'" x2="'+x+'" y2="'+y+'" stroke="#cfeaff" stroke-width="1.2" opacity=".75"/>';dern[e]=[x,y]}});
  h+=lignes;
- l.forEach(function(p,j){var f=info(p),x=pos[j][0],y=pos[j][1],c=f.fragile?"#ffb347":"#8fe9ff",r=(mx>mn?(f.taux-mn)/(mx-mn):.5)*7+4,L=r*4.5,m=r*2;
-  h+='<g class="scint" style="animation-duration:'+(4+j%3)+'s;animation-delay:-'+j+'s"><circle cx="'+x+'" cy="'+y+'" r="'+r*4+'" fill="url(#'+(f.fragile?"hf":"halo")+')"/>'+
+ l.forEach(function(p,j){var f=info(p),x=pos[j][0],y=pos[j][1],c=f.fragile?"#ffb347":"#8fe9ff",r=(mx>mn?(f.taux-mn)/(mx-mn):.5)*7+4;var pg=avance(p[0]);if(pg!==null){r=3+pg*15;c=pg>=1?"#ffd54a":"#8fe9ff"}var L=r*4.5,m=r*2;
+  h+='<g class="scint" style="animation-duration:'+(4+j%3)+'s;animation-delay:-'+j+'s"><circle cx="'+x+'" cy="'+y+'" r="'+r*4+'" fill="url(#'+(c==="#ffb347"||c==="#ffd54a"?"hf":"halo")+')"/>'+
    '<path d="M'+(x-L)+" "+y+"L"+x+" "+(y-1.3)+"L"+(x+L)+" "+y+"L"+x+" "+(y+1.3)+"ZM"+x+" "+(y-L)+"L"+(x+1.3)+" "+y+"L"+x+" "+(y+L)+"L"+(x-1.3)+" "+y+'Z" fill="'+c+'"/>'+
    '<path d="M'+(x-m)+" "+(y-m)+"L"+(x+m)+" "+(y+m)+"M"+(x+m)+" "+(y-m)+"L"+(x-m)+" "+(y+m)+'" stroke="'+c+'" stroke-width=".7" opacity=".7"/>'+
    '<circle cx="'+x+'" cy="'+y+'" r="'+r*.7+'" fill="#fff"/></g>'+
@@ -492,14 +509,15 @@ function ciel(){
  $("cs").innerHTML='<div class="f"><button type="button" data-m="-1">← Tous les matchs</button></div><h3 style="text-align:center">'+esc(g[0]+" · "+g[1])+'</h3><svg viewBox="0 0 400 640" style="border-radius:22px;background:radial-gradient(ellipse at 50% 55%,#3a2f9e,#171a5c 45%,#070a24)"><defs>'+halo("halo","#29e1ff")+halo("hf","#ffb347")+"</defs>"+h+'<text x="200" y="628" fill="#fff" opacity=".45" font-size="11" font-weight="800" letter-spacing="6" text-anchor="middle">AXIOM</text></svg>';
  var st=lab().filter(function(q){return q[0]===vue&&q[2].length});
  st.sort(function(a,b){function o(x){return /point/i.test(x[3])?0:/rebond/i.test(x[3])?1:2}return o(a)-o(b)});
- if(st.length){$("ci").innerHTML='<div style="position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;max-height:55%;overflow:auto;margin:auto;padding:16px 18px;border-radius:18px;border:1px solid #29e1ff;background:rgba(10,14,40,.96);box-shadow:0 0 30px rgba(123,92,255,.6)"><b style="font-size:20px">'+esc(vue)+'</b><div style="opacity:.6;font-size:13px">Dernier match joué (pas en direct)</div>'+st.map(function(q){
-  var f=info(q),v=q[2][q[2].length-1],l=+q[1],max=Math.max(v,l)*1.25||1,c=v>l?"#3df0a2":"#ff5c7a",a=100*v/max,b=100*l/max,lf=String(l).replace(".",",");
+ if(st.length){$("ci").innerHTML='<div style="position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;max-height:45%;overflow:auto;margin:auto;padding:16px 18px;border-radius:18px;border:1px solid #29e1ff;background:rgba(10,14,40,.96);box-shadow:0 0 30px rgba(123,92,255,.6)"><button type="button" id="fx" aria-label="Fermer" style="float:right;background:none;border:0;color:#fff;font-size:22px;padding:4px 8px">✕</button><b style="font-size:20px">'+esc(vue)+'</b><div style="opacity:.6;font-size:13px">'+(!(window.live||{})[vue]?"Dernier match joué":window.live[vue].fini?"Match terminé":"En direct (actualisé toutes les 30 s)")+'</div>'+st.map(function(q){
+  var f=info(q),lv=(window.live||{})[vue],v=lv?lv[cle[q[3]]]:q[2][q[2].length-1],l=+q[1],max=Math.max(v,l)*1.25||1,c=v>l?"#3df0a2":lv&&!lv.fini?"#29e1ff":"#ff5c7a",a=100*v/max,b=100*l/max,lf=String(l).replace(".",",");
   return '<div style="margin-top:14px">'+esc(q[3])+' <b style="color:'+c+'">Plus de '+lf+'</b><div style="display:flex;justify-content:space-between;font-weight:800"><span style="opacity:.6">Ligne '+lf+'</span><span style="color:'+c+'">'+v+'</span></div><div style="position:relative;height:8px;border-radius:9px;background:#000;margin:8px 0 10px"><div style="width:'+a+'%;height:8px;border-radius:9px;background:'+c+'"></div><i style="position:absolute;left:'+b+'%;top:-5px;width:4px;height:18px;margin-left:-2px;border-radius:3px;background:#fff"></i><i style="position:absolute;left:'+a+'%;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:'+c+'"></i></div><div style="font-size:13px;opacity:.75">Réussi '+f.ok+" fois sur "+f.n+"</div></div>"}).join("")+"</div>"}}
 $("bc").onclick=function(){match=-1;vue=null;$("ciel").hidden=false;document.body.style.overflow="hidden";ciel()};
 $("cx").onclick=function(){$("ciel").hidden=true;document.body.style.overflow=""};
 $("cs").addEventListener("click",function(e){var m=e.target.getAttribute("data-m"),i=e.target.getAttribute("data-i");
- if(m!==null){match=+m;vue=null;ciel();$("ciel").scrollTop=0}
- else if(i!==null){vue=lab()[i][0];var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}});
+ if(m!==null){match=+m;vue=null;ciel();$("ciel").scrollTop=0;direct()}
+ else{vue=i!==null?lab()[i][0]:null;var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}});
+$("ci").addEventListener("click",function(e){if(e.target.id!=="fx")return;vue=null;var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y});
 var q=null,serie=0;
 function question(){var l=lab().filter(function(p){return p[2].length});if(!l.length)return;var p=l[Math.random()*l.length|0],i=Math.random()*p[2].length|0;q={p:p,v:p[2][i]};
  $("dq").textContent=p[0]+" : sur l’un de ses matchs récents (il y a "+(p[2].length-i)+" match(s)), a-t-il fait plus de "+String(p[1]).replace(".",",")+" "+p[3]+" ?"}
