@@ -153,6 +153,18 @@ body.lock{overflow:hidden;height:100%}
 @keyframes tourne{to{transform:rotate(1800deg) scale(1.3)}}
 @keyframes explose{15%{opacity:.5}60%{opacity:1}100%{opacity:1;transform:scale(45)}}
 @media(prefers-reduced-motion:reduce){#intro.boom .stage,#intro.boom:after{animation:none}}
+.filante{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.filante i{position:absolute;top:8%;left:-45%;width:40%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffd54a,#fff);box-shadow:0 0 14px #ffd54a;transform:rotate(22deg);animation:file 1.6s ease-in forwards}
+.filante i:after{content:"";position:absolute;right:-6px;top:-5px;width:13px;height:13px;border-radius:50%;background:#fff;box-shadow:0 0 22px 8px #ffd54a}
+.filante p{position:absolute;left:14px;right:14px;top:38%;margin:auto;max-width:400px;text-align:center;padding:16px;border-radius:18px;background:rgba(10,14,40,.94);font-weight:800;font-size:18px;color:#ffe9a3;animation:mot 3.6s ease forwards}
+@keyframes file{to{left:120%;top:62%}}
+@keyframes mot{0%,20%{opacity:0;transform:translateY(12px)}32%,85%{opacity:1;transform:none}100%{opacity:0}}
+#barre{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;background:rgba(7,10,26,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#barre button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Manrope,sans-serif;padding:10px 0;cursor:pointer}
+#barre button b{display:block;font-size:20px}#barre button.on{color:#29e1ff;text-shadow:0 0 10px #29e1ff}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+#bc{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.horsonglet{display:none!important}
 </style>
 </head>
 <body class="lock">
@@ -203,6 +215,7 @@ body.lock{overflow:hidden;height:100%}
 <h2>Ma soirée</h2>
 <p class="lead">Touche l’étoile d’un joueur : il apparaît ici chaque soir, avec ses chiffres.</p>
 <div class="mine" id="mine"></div>
+<div class="f"><button type="button" id="fv">Voir l’étoile filante</button></div>
 </section>
 
 <section id="labo">
@@ -526,8 +539,20 @@ function direct(){
     x.boxscore.players.forEach(function(t){var st=t.statistics[0],noms=st.labels||st.names;
      st.athletes.forEach(function(a){if(!a.stats||!a.stats.length)return;var o={fini:e.status.type.state==="post"};
       noms.forEach(function(k,i){o[k]=parseInt(a.stats[i],10)||0});window.live[a.athlete.displayName]=o})})})}))
- }).then(function(){peindre();var k=JSON.stringify(window.live||{});
+ }).then(function(){peindre();filante();var k=JSON.stringify(window.live||{});
   if(k!==avantLive&&!$("ciel").hidden&&match>=0){var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}avantLive=k}).catch(function(){})}
+var vues=[],file=[],occupe=false;
+try{vues=JSON.parse(localStorage.getItem("axiom-filantes")||"[]")}catch(e){}
+function passer(){if(occupe||!file.length)return;occupe=true;
+ var d=document.createElement("div");d.className="filante";d.setAttribute("role","status");d.innerHTML="<i></i><p></p>";d.lastChild.textContent=file.shift();document.body.appendChild(d);
+ setTimeout(function(){d.remove();occupe=false;passer()},3600)}
+function filante(){
+ var jour=new Date().toLocaleDateString("en-CA",{timeZone:"America/New_York"});
+ lab().forEach(function(q){var lv=(window.live||{})[q[0]];if(!lv||favs.indexOf(q[0])<0||!((lv[cle[q[3]]]||0)>q[1]))return;
+  var k=jour+q[0]+q[3];if(vues.indexOf(k)>-1)return;vues.push(k);file.push("★ "+q[0]+" passe "+String(q[1]).replace(".",",")+" "+q[3]+" !")});
+ vues=vues.slice(-200);try{localStorage.setItem("axiom-filantes",JSON.stringify(vues))}catch(e){}
+ passer()}
+$("fv").onclick=function(){file.push("★ Aperçu : ta ligne vient de passer !");passer()};
 var ancien=window.apres,lance=false;
 window.apres=function(){ancien();peindre();if(window.reel&&!lance){lance=true;direct()}};
 setInterval(direct,30000);
@@ -617,6 +642,19 @@ window.apres=function(){avant();cometes();supernova();monciel();
   var p=lab().filter(function(p){return p[0]===b.getAttribute("data-n")})[0];if(p)c.insertAdjacentHTML("beforeend",ecg(p))});
  if(!q)question()};
 window.apres();
+})();
+</script>
+<div id="barre" role="navigation"><button type="button" data-o="0"><b>◉</b>Ce soir</button><button type="button" data-o="1"><b>✦</b>Ciel</button><button type="button" data-o="2"><b>⚗</b>Labo</button><button type="button" data-o="3"><b>☺</b>Moi</button></div>
+<script>
+(function(){
+var groupes=[["brief","soir","ma"],["monciel","comete","supernova"],["labo","chaleur","devine","preuves"],["alertes","carnet","wrapped","appli","tarif"]];
+var blocs=[].slice.call(document.querySelectorAll("body section, header.hero, footer"));
+function onglet(e){if(e.tagName==="HEADER")return 0;for(var i=0;i<4;i++)if(groupes[i].indexOf(e.id)>-1)return i;return 3}
+function voir(n){blocs.forEach(function(e){e.classList.toggle("horsonglet",onglet(e)!==n)});
+ document.querySelectorAll("#barre button").forEach(function(b){b.classList.toggle("on",+b.dataset.o===n)})}
+document.getElementById("barre").addEventListener("click",function(e){var b=e.target.closest("button");if(b){voir(+b.dataset.o);scrollTo(0,0)}});
+document.addEventListener("click",function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var c=document.getElementById(a.getAttribute("href").slice(1));if(c)voir(onglet(c))},true);
+voir(0);
 })();
 </script>
 </body>
