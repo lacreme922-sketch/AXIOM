@@ -140,7 +140,7 @@ body.lock{overflow:hidden;height:100%}
 #bc{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40}
 #ciel{position:fixed;inset:0;z-index:50;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px}
 #ciel[hidden]{display:none}#ciel svg{display:block;width:100%;max-width:520px;margin:0 auto}
-#ciel circle[data-i]{cursor:pointer}
+#ciel circle[data-i]{cursor:pointer}@keyframes scint{50%{opacity:.1}}.scint{animation:scint 3s ease-in-out infinite}
 </style>
 </head>
 <body class="lock">
@@ -341,6 +341,7 @@ fetch("data/soiree.json",{cache:"no-store"}).then(function(r){return r.json()}).
   g.joueurs.map(function(p){if(!seen[p.nom]){seen[p.nom]=1;joueurs.push([p.nom,p.ligne,p.trente])}
    return [p.nom,p.marche,String(p.ligne).replace(".",","),p.seq,p.reussis+"/"+p.n,p.drapeau]})]});
  window.lab=[];d.jeux.forEach(function(g){g.joueurs.forEach(function(p){if(!window.lab.some(function(q){return q[0]===p.nom&&q[3]===p.marche}))window.lab.push([p.nom,p.ligne,p.trente,p.marche])})});
+ window.equipes={};d.jeux.forEach(function(g){g.joueurs.forEach(function(p){if(p.equipe)window.equipes[p.nom]=p.equipe})});
  window.reel=true;cur=0;dessiner();chaleur();
  var l=document.getElementById("note");if(l)l.textContent="Mis à jour à "+new Date(d.misAJour).toLocaleTimeString("fr-FR",{timeZone:"Europe/Paris",hour:"2-digit",minute:"2-digit"})+" (heure de Paris). Taux de 80 % sur les 10 derniers matchs."}).catch(function(){});
 var sonOn=false;
@@ -453,7 +454,7 @@ window.apres();
 </script>
 <button class="btn" id="bc" type="button">✦ La Carte</button>
 <div id="ciel" hidden><button class="btn" id="cx" type="button">Fermer</button>
-<h2>Carte du ciel</h2><p class="lead">Touche une étoile. Touches-en une deuxième pour un duel. Orange : série fragile.</p>
+<h2>Carte du ciel</h2><p class="lead">Choisis un match, puis touche une étoile. Plus elle est grande, plus le joueur est régulier. Orange : série fragile.</p>
 <div id="cs"></div><div id="ci"></div></div>
 <script>
 (function(){
@@ -467,23 +468,35 @@ function ecg(p){var v=p[2],l=p[1],max=Math.max.apply(null,v.concat(l))||1,n=v.le
  var d="";v.forEach(function(a,i){var x=300*i/n,w=300/n;d+=(i?"L":"M")+x+" "+y(l)+"L"+(x+w*.35)+" "+y(l)+"L"+(x+w*.55)+" "+y(a)+"L"+(x+w*.75)+" "+y(l)});
  return '<svg viewBox="0 0 300 80" style="width:100%"><line x1="0" x2="300" y1="'+y(l)+'" y2="'+y(l)+'" stroke="#fff" stroke-dasharray="3 3" opacity=".35"/><path d="'+d+'" fill="none" stroke="#29e1ff" stroke-width="1.6" pathLength="1" stroke-dasharray="1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur="2s" repeatCount="indefinite"/></path></svg>'}
 function fiche(p){var f=info(p);return '<div class="game"><b>'+esc(p[0])+'</b><p>Plus de '+String(p[1]).replace(".",",")+" "+esc(p[3])+" : "+f.ok+"/"+f.n+(f.fragile?' · <b style="color:#ffb347">Fragile : '+f.juste+" réussite(s) de justesse</b>":"")+"</p>"+ecg(p)+"</div>"}
-var choix=[];
-function ciel(){var vu={},h="",nb=jeux.length||1,haut=Math.ceil(nb/2)*200;
- jeux.forEach(function(g,k){var cx=100+200*(k%2),cy=100+200*Math.floor(k/2),pts=[],et="";
-  var noms=g[3].map(function(p){return p[0]}).filter(function(n){if(vu[n])return false;return vu[n]=1});
-  noms.forEach(function(n,j){var i=lab().findIndex(function(q){return q[0]===n});if(i<0)return;
-   var f=info(lab()[i]),a=j/noms.length*6.28+k,d=35+(j%3)*18,x=cx+d*Math.cos(a),y=cy+d*Math.sin(a),c=f.fragile?"#ffb347":"#bfefff",r=3+7*f.taux;
-   pts.push(x+","+y);
-   et+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*2.2)+'" fill="'+c+'" opacity="'+(.08+.2*f.taux)+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" opacity="'+(.35+.65*f.taux)+'"'+(choix.indexOf(i)>-1?' stroke="#7b5cff" stroke-width="4"':'')+'/><circle data-i="'+i+'" cx="'+x+'" cy="'+y+'" r="17" fill="transparent"/><text x="'+x+'" y="'+(y+r+11)+'" fill="#9fb0d0" font-size="9" text-anchor="middle">'+esc(n)+"</text>"});
-  h+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="#29e1ff" opacity=".2"/>'+et+'<text x="'+cx+'" y="'+(cy-88)+'" fill="#7b8ab0" font-size="10" text-anchor="middle">'+esc(g[0]+" · "+g[1])+"</text>"});
- $("cs").innerHTML=lab().length?'<svg viewBox="0 0 400 '+haut+'">'+h+"</svg>":'<p class="lead">Le ciel s’allume quand les matchs sont publiés.</p>';
- var sel=choix.map(function(i){return lab()[i]}),t="";
- if(sel.length===2){var a=info(sel[0]),b=info(sel[1]);t='<h3>Duel : '+(a.taux===b.taux?"égalité":esc(sel[a.taux>b.taux?0:1][0])+" plus régulier sur sa ligne")+"</h3>"}
- $("ci").innerHTML=t+sel.map(fiche).join("")}
-$("bc").onclick=function(){$("ciel").hidden=false;document.body.style.overflow="hidden";ciel()};
+var match=-1,vue=null;
+function nom(n){return lab().filter(function(p){return p[0]===n})[0]}
+function ciel(){
+ $("ci").innerHTML="";
+ if(!lab().length){$("cs").innerHTML='<p class="lead">Le ciel s’allume quand les matchs sont publiés.</p>';return}
+ if(match<0){$("cs").innerHTML=jeux.map(function(g,k){return '<div class="f"><button type="button" data-m="'+k+'">'+esc(g[0]+" · "+g[1]+" · "+g[2])+"</button></div>"}).join("");return}
+ var g=jeux[match],l=g[3].map(function(p){return p[0]}).filter(function(n,i,t){return t.indexOf(n)===i&&nom(n)}).map(nom),
+  t=l.map(function(p){return info(p).taux}),mn=Math.min.apply(null,t),mx=Math.max.apply(null,t),h="",pos=[],lignes="",dern={};
+ for(var k=0;k<420;k++){var a=(k*137.51)%400,b=(k*k*53.7+k*29)%640;h+='<circle class="'+(k%6?"":"scint")+'" cx="'+a+'" cy="'+b+'" r="'+(k%29?.6:1.6)+'" fill="#fff" opacity="'+(.2+(k%5)*.14)+'" style="animation-delay:-'+(k%9)*.4+'s"/>'}
+ l.forEach(function(p,j){var an=j*6.283/l.length+match-1.2,d=j%2?1:.68,x=200+150*d*Math.cos(an),y=320+240*d*Math.sin(an);
+  if(l.length===1){x=200;y=320}pos.push([x,y]);
+  var e=(window.equipes||{})[p[0]];if(e){if(dern[e])lignes+='<line x1="'+dern[e][0]+'" y1="'+dern[e][1]+'" x2="'+x+'" y2="'+y+'" stroke="#cfeaff" stroke-width="1.2" opacity=".75"/>';dern[e]=[x,y]}});
+ h+=lignes;
+ l.forEach(function(p,j){var f=info(p),x=pos[j][0],y=pos[j][1],c=f.fragile?"#ffb347":"#8fe9ff",r=(mx>mn?(f.taux-mn)/(mx-mn):.5)*7+4,L=r*4.5,m=r*2;
+  h+='<g class="scint" style="animation-duration:'+(4+j%3)+'s;animation-delay:-'+j+'s"><circle cx="'+x+'" cy="'+y+'" r="'+r*4+'" fill="url(#'+(f.fragile?"hf":"halo")+')"/>'+
+   '<path d="M'+(x-L)+" "+y+"L"+x+" "+(y-1.3)+"L"+(x+L)+" "+y+"L"+x+" "+(y+1.3)+"ZM"+x+" "+(y-L)+"L"+(x+1.3)+" "+y+"L"+x+" "+(y+L)+"L"+(x-1.3)+" "+y+'Z" fill="'+c+'"/>'+
+   '<path d="M'+(x-m)+" "+(y-m)+"L"+(x+m)+" "+(y+m)+"M"+(x+m)+" "+(y-m)+"L"+(x-m)+" "+(y+m)+'" stroke="'+c+'" stroke-width=".7" opacity=".7"/>'+
+   '<circle cx="'+x+'" cy="'+y+'" r="'+r*.7+'" fill="#fff"/></g>'+
+   (vue===p[0]?'<circle cx="'+x+'" cy="'+y+'" r="'+(L+4)+'" fill="none" stroke="#7b5cff" stroke-width="1.5" stroke-dasharray="3 4"/>':"")+
+   '<circle data-i="'+lab().indexOf(p)+'" cx="'+x+'" cy="'+y+'" r="30" fill="transparent"/>'});
+ function halo(id,c){return '<radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity=".95"/><stop offset=".3" stop-color="'+c+'" stop-opacity=".35"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient>'}
+ $("cs").innerHTML='<div class="f"><button type="button" data-m="-1">← Tous les matchs</button></div><h3 style="text-align:center">'+esc(g[0]+" · "+g[1])+'</h3><svg viewBox="0 0 400 640" style="border-radius:22px;background:radial-gradient(ellipse at 50% 55%,#3a2f9e,#171a5c 45%,#070a24)"><defs>'+halo("halo","#29e1ff")+halo("hf","#ffb347")+"</defs>"+h+'<text x="200" y="628" fill="#fff" opacity=".45" font-size="11" font-weight="800" letter-spacing="6" text-anchor="middle">AXIOM</text></svg>';
+ var p=vue&&nom(vue);
+ if(p){var f=info(p);$("ci").innerHTML='<div style="position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:16px 18px;border-radius:18px;border:1px solid #29e1ff;background:rgba(10,14,40,.93);box-shadow:0 0 30px rgba(123,92,255,.6)"><b style="font-size:20px">'+esc(p[0])+'</b><div style="font-size:30px;font-weight:800;color:'+(f.fragile?"#ffb347":"#29e1ff")+'">'+f.ok+"/"+f.n+"</div>Plus de "+String(p[1]).replace(".",",")+" "+esc(p[3])+(f.fragile?"<br>Série fragile":"")+"</div>"}}
+$("bc").onclick=function(){match=-1;vue=null;$("ciel").hidden=false;document.body.style.overflow="hidden";ciel()};
 $("cx").onclick=function(){$("ciel").hidden=true;document.body.style.overflow=""};
-$("cs").addEventListener("click",function(e){var i=e.target.getAttribute("data-i");if(i===null)return;i=+i;
- if(choix.indexOf(i)<0){choix.push(i);if(choix.length>2)choix.shift()}else choix.splice(choix.indexOf(i),1);ciel();$("ci").scrollIntoView({behavior:"smooth",block:"nearest"})});
+$("cs").addEventListener("click",function(e){var m=e.target.getAttribute("data-m"),i=e.target.getAttribute("data-i");
+ if(m!==null){match=+m;vue=null;ciel();$("ciel").scrollTop=0}
+ else if(i!==null){vue=lab()[i][0];var y=$("ciel").scrollTop;ciel();$("ciel").scrollTop=y}});
 var q=null,serie=0;
 function question(){var l=lab().filter(function(p){return p[2].length});if(!l.length)return;var p=l[Math.random()*l.length|0],i=Math.random()*p[2].length|0;q={p:p,v:p[2][i]};
  $("dq").textContent=p[0]+" : sur l’un de ses matchs récents (il y a "+(p[2].length-i)+" match(s)), a-t-il fait plus de "+String(p[1]).replace(".",",")+" "+p[3]+" ?"}
