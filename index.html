@@ -140,7 +140,7 @@ body.lock{overflow:hidden;height:100%}
 #bc{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40}
 #ciel{position:fixed;inset:0;z-index:50;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px}
 #ciel[hidden]{display:none}#ciel svg{display:block;width:100%;max-width:520px;margin:0 auto}
-#ciel circle[data-i]{cursor:pointer}@keyframes scint{50%{opacity:.1}}.scint{animation:scint 3s ease-in-out infinite}
+#ciel circle[data-i]{cursor:pointer}@keyframes scint{50%{opacity:.6}}.scint{animation:scint 3s ease-in-out infinite}
 </style>
 </head>
 <body class="lock">
@@ -490,8 +490,11 @@ function ciel(){
    '<circle data-i="'+lab().indexOf(p)+'" cx="'+x+'" cy="'+y+'" r="30" fill="transparent"/>'});
  function halo(id,c){return '<radialGradient id="'+id+'"><stop offset="0" stop-color="'+c+'" stop-opacity=".95"/><stop offset=".3" stop-color="'+c+'" stop-opacity=".35"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient>'}
  $("cs").innerHTML='<div class="f"><button type="button" data-m="-1">← Tous les matchs</button></div><h3 style="text-align:center">'+esc(g[0]+" · "+g[1])+'</h3><svg viewBox="0 0 400 640" style="border-radius:22px;background:radial-gradient(ellipse at 50% 55%,#3a2f9e,#171a5c 45%,#070a24)"><defs>'+halo("halo","#29e1ff")+halo("hf","#ffb347")+"</defs>"+h+'<text x="200" y="628" fill="#fff" opacity=".45" font-size="11" font-weight="800" letter-spacing="6" text-anchor="middle">AXIOM</text></svg>';
- var p=vue&&nom(vue);
- if(p){var f=info(p);$("ci").innerHTML='<div style="position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:16px 18px;border-radius:18px;border:1px solid #29e1ff;background:rgba(10,14,40,.93);box-shadow:0 0 30px rgba(123,92,255,.6)"><b style="font-size:20px">'+esc(p[0])+'</b><div style="font-size:30px;font-weight:800;color:'+(f.fragile?"#ffb347":"#29e1ff")+'">'+f.ok+"/"+f.n+"</div>Plus de "+String(p[1]).replace(".",",")+" "+esc(p[3])+(f.fragile?"<br>Série fragile":"")+"</div>"}}
+ var st=lab().filter(function(q){return q[0]===vue&&q[2].length});
+ st.sort(function(a,b){function o(x){return /point/i.test(x[3])?0:/rebond/i.test(x[3])?1:2}return o(a)-o(b)});
+ if(st.length){$("ci").innerHTML='<div style="position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:420px;max-height:55%;overflow:auto;margin:auto;padding:16px 18px;border-radius:18px;border:1px solid #29e1ff;background:rgba(10,14,40,.96);box-shadow:0 0 30px rgba(123,92,255,.6)"><b style="font-size:20px">'+esc(vue)+'</b><div style="opacity:.6;font-size:13px">Dernier match joué (pas en direct)</div>'+st.map(function(q){
+  var f=info(q),v=q[2][q[2].length-1],l=+q[1],max=Math.max(v,l)*1.25||1,c=v>l?"#3df0a2":"#ff5c7a",a=100*v/max,b=100*l/max,lf=String(l).replace(".",",");
+  return '<div style="margin-top:14px">'+esc(q[3])+' <b style="color:'+c+'">Plus de '+lf+'</b><div style="display:flex;justify-content:space-between;font-weight:800"><span style="opacity:.6">Ligne '+lf+'</span><span style="color:'+c+'">'+v+'</span></div><div style="position:relative;height:8px;border-radius:9px;background:#000;margin:8px 0 10px"><div style="width:'+a+'%;height:8px;border-radius:9px;background:'+c+'"></div><i style="position:absolute;left:'+b+'%;top:-5px;width:4px;height:18px;margin-left:-2px;border-radius:3px;background:#fff"></i><i style="position:absolute;left:'+a+'%;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:'+c+'"></i></div><div style="font-size:13px;opacity:.75">Réussi '+f.ok+" fois sur "+f.n+"</div></div>"}).join("")+"</div>"}}
 $("bc").onclick=function(){match=-1;vue=null;$("ciel").hidden=false;document.body.style.overflow="hidden";ciel()};
 $("cx").onclick=function(){$("ciel").hidden=true;document.body.style.overflow=""};
 $("cs").addEventListener("click",function(e){var m=e.target.getAttribute("data-m"),i=e.target.getAttribute("data-i");
