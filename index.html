@@ -159,12 +159,11 @@ body.lock{overflow:hidden;height:100%}
 .filante p{position:absolute;left:14px;right:14px;top:38%;margin:auto;max-width:400px;text-align:center;padding:16px;border-radius:18px;background:rgba(10,14,40,.94);font-weight:800;font-size:18px;color:#ffe9a3;animation:mot 3.6s ease forwards}
 @keyframes file{to{left:120%;top:62%}}
 @keyframes mot{0%,20%{opacity:0;transform:translateY(12px)}32%,85%{opacity:1;transform:none}100%{opacity:0}}
-#barre{position:fixed;left:0;right:0;bottom:0;z-index:35;display:flex;background:rgba(7,10,26,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-#barre button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Manrope,sans-serif;padding:10px 0;cursor:pointer}
-#barre button b{display:block;font-size:20px}#barre button.on{color:#29e1ff;text-shadow:0 0 10px #29e1ff}
-body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-#bc{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-.horsonglet{display:none!important}
+#boutons{position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:39;display:flex;justify-content:center;gap:8px;pointer-events:none}
+#boutons .btn{pointer-events:auto;position:static;padding:10px 14px;font-size:14px;white-space:nowrap}
+.page{position:fixed;inset:0;z-index:45;overflow:auto;background:#04060f;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 40px}
+.page[hidden]{display:none}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body class="lock">
@@ -644,17 +643,19 @@ window.apres=function(){avant();cometes();supernova();monciel();
 window.apres();
 })();
 </script>
-<div id="barre" role="navigation"><button type="button" data-o="0"><b>◉</b>Ce soir</button><button type="button" data-o="1"><b>✦</b>Ciel</button><button type="button" data-o="2"><b>⚗</b>Labo</button><button type="button" data-o="3"><b>☺</b>Moi</button></div>
+<div id="boutons"></div>
 <script>
 (function(){
-var groupes=[["brief","soir","ma"],["monciel","comete","supernova"],["labo","chaleur","devine","preuves"],["alertes","carnet","wrapped","appli","tarif"]];
-var blocs=[].slice.call(document.querySelectorAll("body section, header.hero, footer"));
-function onglet(e){if(e.tagName==="HEADER")return 0;for(var i=0;i<4;i++)if(groupes[i].indexOf(e.id)>-1)return i;return 3}
-function voir(n){blocs.forEach(function(e){e.classList.toggle("horsonglet",onglet(e)!==n)});
- document.querySelectorAll("#barre button").forEach(function(b){b.classList.toggle("on",+b.dataset.o===n)})}
-document.getElementById("barre").addEventListener("click",function(e){var b=e.target.closest("button");if(b){voir(+b.dataset.o);scrollTo(0,0)}});
-document.addEventListener("click",function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var c=document.getElementById(a.getAttribute("href").slice(1));if(c)voir(onglet(c))},true);
-voir(0);
+var barre=document.getElementById("boutons"),carte=document.getElementById("bc");
+barre.appendChild(carte);
+[["Ciel",["monciel","comete","supernova"]],["Labo",["labo","chaleur","devine"]],["Moi",["alertes","carnet","wrapped"]]].forEach(function(r){
+ var page=document.createElement("div");page.className="page";page.hidden=true;
+ var x=document.createElement("button");x.type="button";x.className="btn";x.textContent="Fermer";page.appendChild(x);
+ r[1].forEach(function(id){var e=document.getElementById(id);if(e)page.appendChild(e)});
+ document.body.appendChild(page);
+ var b=document.createElement("button");b.type="button";b.className="btn";b.textContent=r[0];barre.appendChild(b);
+ b.onclick=function(){page.hidden=false;page.scrollTop=0;document.body.style.overflow="hidden"};
+ x.onclick=function(){page.hidden=true;document.body.style.overflow=""}});
 })();
 </script>
 </body>
