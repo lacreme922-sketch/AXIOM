@@ -189,6 +189,17 @@ body.lock{overflow:hidden;height:100%}
 <div class="mine" id="mine"></div>
 </section>
 
+<section id="labo">
+<h2>Le labo</h2>
+<p class="lead">Choisis un joueur, fais glisser la ligne et partage son empreinte.</p>
+<div class="f"><select id="lj" aria-label="Joueur"></select></div>
+<p class="lead" id="lt"></p>
+<input type="range" id="lr" step="1" aria-label="Ligne" style="width:100%">
+<div id="ld" style="display:flex;gap:3px;margin:14px 0"></div>
+<canvas id="lv" width="1080" height="1920" style="display:block;width:100%;max-width:300px;margin:0 auto 14px;border-radius:18px"></canvas>
+<button class="btn" id="ls" type="button">Partager en story</button>
+</section>
+
 <section id="alertes">
 <h2>Mes alertes</h2>
 <p class="lead">Choisis un joueur et un minimum sur ses 10 derniers matchs. L’alerte s’allume ici les soirs où il l’atteint.</p>
@@ -382,6 +393,43 @@ document.addEventListener("click",function(ev){var b=ev.target.closest("button[d
  if(b.dataset.r)sb.from("carnet").update({resultat:b.dataset.r}).eq("id",id).then(fini);
  else sb.from(b.dataset.t).delete().eq("id",id).then(fini)});
 apres();
+})();
+</script>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+var sel=$("lj"),r=$("lr"),cv=$("lv"),x=cv.getContext("2d"),t=1,raf;
+function joueur(){return joueurs[sel.value]||joueurs[0]}
+function marche(n){var m="";jeux.forEach(function(g){g[3].forEach(function(p){if(p[0]===n)m=p[1]})});return m}
+function txt(v,y,taille,c){x.fillStyle=c||"#eef4ff";x.font="800 "+taille+"px Manrope,sans-serif";x.textAlign="center";x.fillText(v,540,y,980)}
+function dessin(){
+ var p=joueur(),v=p[2],l=+r.value,n=v.length,ok=v.filter(function(a){return a>l}).length,max=Math.max.apply(null,v)||1;
+ var lf=String(l).replace(".",","),m=marche(p[0]);
+ x.fillStyle="#070b18";x.fillRect(0,0,1080,1920);
+ txt("AXIOM",180,80,"#29e1ff");txt(p[0],330,90);txt("Plus de "+lf+" "+m,430,54,"#9fb0d0");
+ var g=x.createLinearGradient(140,600,940,1400);g.addColorStop(0,"#29e1ff");g.addColorStop(1,"#7b5cff");
+ x.beginPath();v.forEach(function(a,i){var an=i/n*2*Math.PI-Math.PI/2,d=(90+330*a/max)*t;x[i?"lineTo":"moveTo"](540+d*Math.cos(an),960+d*Math.sin(an))});x.closePath();
+ x.globalAlpha=.35;x.fillStyle=g;x.fill();x.globalAlpha=1;x.strokeStyle=g;x.lineWidth=8;x.shadowColor="#29e1ff";x.shadowBlur=40;x.stroke();x.shadowBlur=0;
+ x.beginPath();x.arc(540,960,90+330*Math.min(l/max,1),0,7);x.setLineDash([14,14]);x.lineWidth=4;x.strokeStyle="#fff";x.stroke();x.setLineDash([]);
+ txt(ok+"/"+n,1570,170);txt("derniers matchs au-dessus de la ligne",1650,44,"#9fb0d0");
+ txt("Statistiques passées, aucun résultat garanti.",1820,36,"#9fb0d0");
+ $("lt").textContent="Plus de "+lf+" "+m+" : "+ok+" sur "+n+" derniers matchs";
+ $("ld").innerHTML=v.map(function(a){return '<i style="flex:1;height:28px;border-radius:4px;background:'+(a>l?"#2fd98b":"#ff5c6c")+'"></i>'}).join("")}
+function anime(){cancelAnimationFrame(raf);var d=null;raf=requestAnimationFrame(function f(h){d=d||h;t=Math.min((h-d)/700,1);dessin();if(t<1)raf=requestAnimationFrame(f)})}
+function choisir(){var p=joueur(),v=p[2];r.min=.5;r.max=Math.ceil(Math.max.apply(null,v))+.5;r.value=p[1];anime()}
+var avant=window.apres,liste="";
+window.apres=function(){avant();
+ var h=joueurs.map(function(p,i){var o=document.createElement("option");o.value=i;o.textContent=p[0];return o.outerHTML}).join("");
+ if(h===liste)return;liste=h;sel.innerHTML=h;choisir()};
+sel.addEventListener("change",choisir);
+r.addEventListener("input",function(){cancelAnimationFrame(raf);t=1;dessin()});
+$("ls").addEventListener("click",function(){
+ cancelAnimationFrame(raf);t=1;dessin();
+ var b=atob(cv.toDataURL("image/png").split(",")[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+ var f=new File([u],"axiom-story.png",{type:"image/png"});
+ if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){});
+ else{var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}});
+window.apres();
 })();
 </script>
 </body>
